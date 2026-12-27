@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#F4F5F7">
 <meta name="description" content="이름 옆 마이크를 누르고 말한 뒤 중지하면 저장되는 당직 보육일지. 가입 없이 내 기기에만 저장되고 오프라인에서도 열립니다.">
-<meta name="app-version" content="2">
+<meta name="app-version" content="3">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -423,6 +423,8 @@
   .form-table .fp-num { text-align: center; font-weight: 700; }
   .form-table .fp-body { text-align: left; vertical-align: top; white-space: pre-wrap; padding: 5px 6px; font-size: 11px; height: 34px; }
   .form-table .fp-body.tall { height: 52px; }
+  .form-table .fp-keep-note { color: #8B95A5; font-size: 10px; font-weight: 500; line-height: 1.35; margin-bottom: 2px; white-space: normal; }
+  .form-table .fp-empty-note { display: block; color: #8B95A5; font-size: 12px; line-height: 1.45; letter-spacing: -0.01em; }
   .form-table .fp-sub { background: #F8FAFC; font-weight: 800; text-align: left; padding: 4px 6px; font-size: 10.5px; }
   .form-table .fp-name { text-align: center; font-weight: 700; font-size: 10.5px; padding: 4px 2px; }
   .fp-actions { display: flex; gap: 10px; margin-top: 14px; }
@@ -1578,7 +1580,11 @@
       '</tr>'
     );
     rows.push('<tr><td class="fp-label" colspan="2">주요업무내용</td><td class="fp-body" colspan="13">' + esc(FORM_DUTY) + '</td></tr>');
-    rows.push('<tr><td class="fp-label" colspan="2">인수인계내용</td><td class="fp-body tall" colspan="13">' + esc((r.handover || '').replace(/^\s+|\s+$/g, '')) + '</td></tr>');
+    var handover = (r.handover || '').replace(/^\s+|\s+$/g, '');
+    var handoverHtml = handover
+      ? '<div class="fp-keep-note">(기존 양식 원문 유지)</div>' + esc(handover)
+      : '<div class="fp-empty-note">(기존 양식 원문 유지 · 추가하려면 녹음이나 직접 입력해 주세요)</div>';
+    rows.push('<tr><td class="fp-label" colspan="2">인수인계내용</td><td class="fp-body tall" colspan="13">' + handoverHtml + '</td></tr>');
     rows.push('<tr><td class="fp-label" colspan="2">건의사항</td><td class="fp-body" colspan="13">' + esc((r.suggestion || '').replace(/^\s+|\s+$/g, '')) + '</td></tr>');
     rows.push('<tr><td class="fp-sub" colspan="15">-아동별 인수인계 (상담/건강기록/학교생활 등)</td></tr>');
     if (state.members.length) {
