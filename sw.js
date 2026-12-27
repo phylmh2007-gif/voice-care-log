@@ -1,4 +1,4 @@
-const CACHE = 'voice-care-log-v1';
+const CACHE = 'voice-care-log-v2';
 const ASSETS = [
   './',
   './index.html',

@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#F4F5F7">
 <meta name="description" content="이름 옆 마이크를 누르고 말한 뒤 중지하면 저장되는 당직 보육일지. 가입 없이 내 기기에만 저장되고 오프라인에서도 열립니다.">
-<meta name="app-version" content="1">
+<meta name="app-version" content="2">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -173,12 +173,18 @@
   }
   .kid-badge.rec { background: var(--rec); color: #fff; }
   .grade-chip {
-    font-size: 11px; font-weight: 700;
-    padding: 0 8px; height: 24px;
+    display: inline-flex; align-items: center; gap: 3px;
+    font-size: 12px; font-weight: 700;
+    padding: 0 10px; height: 28px;
     border-radius: 999px;
     border: 1px dashed var(--line2);
     background: #fff; color: var(--faint);
     white-space: nowrap;
+  }
+  .grade-chip::after {
+    content: ''; width: 0; height: 0;
+    border-left: 4px solid transparent; border-right: 4px solid transparent;
+    border-top: 4px solid currentColor; opacity: .55;
   }
   .grade-chip.set { border: 1px solid var(--accent-line); background: var(--accent-soft); color: var(--accent-ink); }
   .spacer { flex: 1 1 auto; }
@@ -437,16 +443,38 @@
   }
   .field input:focus { outline: none; border-color: #93C5FD; background: #fff; box-shadow: var(--focus); }
   .field-err { margin-top: 6px; font-size: 12.5px; font-weight: 700; color: var(--rec); }
-  .grade-pick { display: flex; gap: 6px; margin-top: 12px; }
-  .grade-pick button {
-    flex: 1; min-width: 0; height: 40px;
-    border-radius: 10px;
-    border: 1px solid var(--line);
-    background: #fff;
-    font-size: 13px; font-weight: 700; color: var(--sub);
-    padding: 0 4px;
+  /* ── 구분 · 학년 선택 ── */
+  .grade-who { display: flex; align-items: center; gap: 8px; margin: -4px 0 2px; }
+  .grade-who .gw-name { font-size: 15px; font-weight: 800; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+  .grade-preview {
+    display: inline-flex; align-items: center;
+    font-size: 12.5px; font-weight: 800;
+    padding: 0 10px; height: 26px;
+    border-radius: 999px;
+    border: 1px dashed var(--line2);
+    background: #fff; color: var(--faint);
+    white-space: nowrap;
   }
-  .grade-pick button.on { border-color: var(--accent-line); background: var(--accent-soft); color: var(--accent-ink); }
+  .grade-preview.set { border: 1px solid var(--accent-line); background: var(--accent-soft); color: var(--accent-ink); }
+  .pick-label { font-size: 12px; font-weight: 700; color: var(--sub); margin: 14px 2px 0; }
+  .pick-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 8px; }
+  .pick-row button {
+    height: 48px; min-width: 0;
+    border-radius: 12px;
+    border: 1px solid var(--line2);
+    background: #fff;
+    font-size: 13.5px; font-weight: 700; color: var(--ink2);
+    letter-spacing: -0.02em;
+    padding: 0 2px;
+    white-space: nowrap;
+  }
+  .pick-row button.on {
+    border-color: var(--accent);
+    background: var(--accent-soft); color: var(--accent-ink);
+    box-shadow: inset 0 0 0 1px var(--accent);
+  }
+  .pick-row button.wide { grid-column: span 2; }
+  .pick-row button:active { transform: scale(.98); }
   .sheet-actions { display: flex; gap: 8px; margin-top: 14px; }
   .btn-primary {
     flex: 1; height: 48px;
@@ -589,7 +617,12 @@
 
   var STORAGE_KEY = 'voice-care-log:v1';
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
-  var GRADES = ['', '초등', '중등', '고등'];
+  // 학교급(level)과 학년(grade) — level: '' | 'elem' | 'mid' | 'high', grade: null | 1~6
+  var LEVELS = ['', 'elem', 'mid', 'high'];
+  var LEVEL_KO = { elem: '초등', mid: '중등', high: '고등' };
+  var LEVEL_SHORT = { elem: '초', mid: '중', high: '고' };
+  var LEVEL_MAX = { elem: 6, mid: 3, high: 3 };
+  var OLD_LEVEL = { '초등': 'elem', '중등': 'mid', '고등': 'high' };
   var DAYS = ['일', '월', '화', '수', '목', '금', '토'];
   var RESTART_DELAY = 180;
   var STOP_FALLBACK = 900;
@@ -639,7 +672,30 @@
     idSeq += 1;
     return 'k' + Date.now().toString(36) + idSeq.toString(36);
   }
-  function normalizeGrade(g) { return GRADES.indexOf(g) >= 0 ? g : ''; }
+  function normalizeLevel(lv) { return LEVELS.indexOf(lv) >= 0 ? lv : ''; }
+  function normalizeGradeNum(lv, g) {
+    var n = null;
+    if (typeof g === 'number' && isFinite(g)) n = Math.floor(g);
+    else if (typeof g === 'string' && /^[1-6]$/.test(g.trim())) n = parseInt(g, 10);
+    if (!lv || n == null || n < 1 || n > LEVEL_MAX[lv]) return null;
+    return n;
+  }
+  // 카드 배지 글자: 초1~초6 / 중1~중3 / 고1~고3, 학년이 없으면 초등·중등·고등, 구분이 없으면 구분
+  function badgeText(m) {
+    if (!m || !m.level || !LEVEL_KO[m.level]) return '구분';
+    if (m.grade && m.grade >= 1 && m.grade <= LEVEL_MAX[m.level]) return LEVEL_SHORT[m.level] + m.grade;
+    return LEVEL_KO[m.level];
+  }
+  // 내보내기 글의 이름 옆 표시: '조원 하나 (고1)' / '조원 하나 (고등)' / '조원 하나'
+  function exportLabel(m) {
+    var b = badgeText(m);
+    return b === '구분' ? m.name : m.name + ' (' + b + ')';
+  }
+  function memberOf(id) {
+    var found = null;
+    state.members.forEach(function (x) { if (x.id === id) found = x; });
+    return found;
+  }
 
   function parseLoaded(obj) {
     var out = { members: [], records: {} };
@@ -653,7 +709,17 @@
         var id = (typeof m.id === 'string' && /^[a-z0-9]+$/.test(m.id)) ? m.id : newId();
         if (seen[id]) id = newId();
         seen[id] = true;
-        out.members.push({ id: id, name: name, grade: normalizeGrade(m.grade) });
+        var level = '', gradeNum = null;
+        if (typeof m.level === 'string' && (m.level === '' || LEVEL_KO[m.level])) {
+          // v2 형식: level에 학교급(elem/mid/high), grade에 학년 숫자(1~6 또는 null)
+          level = normalizeLevel(m.level);
+          gradeNum = normalizeGradeNum(level, m.grade);
+        } else if (typeof m.grade === 'string' && OLD_LEVEL[m.grade]) {
+          // v1 형식 호환: grade에 학교급 이름('초등'·'중등'·'고등')이 들어 있음
+          level = OLD_LEVEL[m.grade];
+          gradeNum = null;
+        }
+        out.members.push({ id: id, name: name, level: level, grade: gradeNum });
       });
     }
     var recs = (obj.records && typeof obj.records === 'object') ? obj.records : {};
@@ -687,7 +753,7 @@
 
   function saveState() {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ v: 1, members: state.members, records: state.records }));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ v: 2, members: state.members, records: state.records }));
     } catch (e) {
       if (!saveWarned) { saveWarned = true; showToast('기기에 저장하지 못했어요. 저장 공간을 확인해 주세요.', 4000); }
     }
@@ -1002,10 +1068,11 @@
     $('counts').textContent = '조원 ' + state.members.length + '명 · 작성 ' + countWritten() + '명';
   }
 
-  function applyGradeChip(btn, grade, name) {
-    btn.textContent = grade || '구분';
-    btn.classList.toggle('set', !!grade);
-    btn.setAttribute('aria-label', name + ' 구분 바꾸기 (지금: ' + (grade || '없음') + ')');
+  function applyGradeChip(btn, m) {
+    var text = badgeText(m);
+    btn.textContent = text;
+    btn.classList.toggle('set', !!m.level);
+    btn.setAttribute('aria-label', m.name + ' 구분·학년 바꾸기 (지금: ' + (m.level ? text : '없음') + ')');
   }
 
   function commonCardHtml(key, title, placeholder) {
@@ -1086,7 +1153,7 @@
         '</div>';
       card.querySelector('.kid-name').textContent = m.name;
       var gradeBtn = card.querySelector('.grade-chip');
-      applyGradeChip(gradeBtn, m.grade, m.name);
+      applyGradeChip(gradeBtn, m);
       var mic = card.querySelector('[data-mic]');
       mic.setAttribute('aria-label', m.name + ' 기록 말하기');
       mic.setAttribute('aria-pressed', 'false');
@@ -1140,17 +1207,93 @@
     if (ta) { ta.readOnly = false; ta.classList.remove('listening'); ta.value = getNote(key); autosize(ta); }
   }
 
-  /* ══════════ 조원 관리 ══════════ */
-  function cycleGrade(id) {
-    var m = null;
-    state.members.forEach(function (x) { if (x.id === id) m = x; });
-    if (!m) return;
-    var idx = GRADES.indexOf(m.grade);
-    if (idx < 0) idx = 0;
-    m.grade = GRADES[(idx + 1) % GRADES.length];
-    saveState();
-    var btn = document.querySelector('[data-grade="' + id + '"]');
-    if (btn) applyGradeChip(btn, m.grade, m.name);
+  /* ══════════ 구분 · 학년 선택 ══════════ */
+  function levelButtonsHtml(current) {
+    var defs = [['', '구분 없음'], ['elem', '초등'], ['mid', '중등'], ['high', '고등']];
+    return defs.map(function (d) {
+      return '<button type="button" data-level="' + d[0] + '"' + (current === d[0] ? ' class="on"' : '') + '>' + d[1] + '</button>';
+    }).join('');
+  }
+  function gradeButtonsHtml(level, current) {
+    var max = LEVEL_MAX[level] || 0;
+    if (!max) return '';
+    var html = '';
+    for (var n = 1; n <= max; n++) {
+      html += '<button type="button" data-grade-num="' + n + '"' + (current === n ? ' class="on"' : '') + '>' + n + '학년</button>';
+    }
+    // 초등은 1~6학년 다음 줄의 넓은 버튼으로, 중·고등은 1~3학년 옆에 붙여 한 줄로
+    var wide = level === 'elem' ? ' wide' : '';
+    html += '<button type="button" data-grade-num="" class="grade-none' + (current ? '' : ' on') + wide + '">학년 미선택</button>';
+    return html;
+  }
+
+  function openGradeSheet(id) {
+    var first = memberOf(id);
+    if (!first) return;
+    stopThen(function () {
+      if (!memberOf(id)) return;
+      openSheet('조원 구분·학년 선택', function (body) {
+        body.innerHTML =
+          '<div class="grade-who"><span class="gw-name" id="gradeWho"></span><span class="grade-preview" id="gradePreview"></span></div>' +
+          '<div class="pick-label">구분</div>' +
+          '<div class="pick-row" id="levelRow" role="group" aria-label="구분 선택"></div>' +
+          '<div id="gradeBlock">' +
+            '<div class="pick-label">학년</div>' +
+            '<div class="pick-row" id="gradeRow" role="group" aria-label="학년 선택"></div>' +
+          '</div>' +
+          '<div class="sheet-actions">' +
+            '<button type="button" class="btn-primary" id="gradeDone">완료</button>' +
+          '</div>' +
+          '<p class="sheet-note">누르는 대로 바로 바뀌어요. 학년은 학교급을 고른 뒤에 고를 수 있어요.</p>';
+
+        function paint() {
+          var m = memberOf(id);
+          if (!m) { closeSheet(); return; }
+          $('gradeWho').textContent = m.name;
+          var prev = $('gradePreview');
+          prev.textContent = badgeText(m);
+          prev.classList.toggle('set', !!m.level);
+          $('levelRow').innerHTML = levelButtonsHtml(m.level);
+          var block = $('gradeBlock');
+          if (m.level) {
+            block.hidden = false;
+            $('gradeRow').innerHTML = gradeButtonsHtml(m.level, m.grade);
+          } else {
+            block.hidden = true;
+            $('gradeRow').innerHTML = '';
+          }
+          var cardBtn = document.querySelector('[data-grade="' + id + '"]');
+          if (cardBtn) applyGradeChip(cardBtn, m);
+        }
+
+        $('levelRow').addEventListener('click', function (ev) {
+          var b = ev.target.closest ? ev.target.closest('button[data-level]') : null;
+          if (!b) return;
+          var m = memberOf(id);
+          if (!m) return;
+          var lv = normalizeLevel(b.getAttribute('data-level'));
+          if (m.level !== lv) {
+            // 학교급이 바뀌면 새 학교급에 없는 학년(예: 초6 → 중등)은 비운다.
+            if (!lv || !m.grade || m.grade > LEVEL_MAX[lv]) m.grade = null;
+            m.level = lv;
+          }
+          saveState();
+          paint();
+        });
+        $('gradeRow').addEventListener('click', function (ev) {
+          var b = ev.target.closest ? ev.target.closest('button[data-grade-num]') : null;
+          if (!b) return;
+          var m = memberOf(id);
+          if (!m || !m.level) return;
+          var g = b.getAttribute('data-grade-num');
+          m.grade = g === '' ? null : normalizeGradeNum(m.level, g);
+          saveState();
+          paint();
+        });
+        $('gradeDone').addEventListener('click', closeSheet);
+        paint();
+      });
+    });
   }
 
   function showDeleteConfirm(id) {
@@ -1183,7 +1326,8 @@
 
   function openAddSheet() {
     stopThen(function () {
-      var picked = '';
+      var pickedLevel = '';
+      var pickedGrade = null;
       openSheet('조원 추가', function (body) {
         body.innerHTML =
           '<div class="field">' +
@@ -1191,26 +1335,43 @@
             '<input id="addName" type="text" maxlength="20" placeholder="예: 조원 1" autocomplete="off" enterkeyhint="done">' +
             '<div class="field-err" id="addErr" role="alert" hidden></div>' +
           '</div>' +
-          '<div class="grade-pick" role="group" aria-label="구분 (선택)">' +
-            '<button type="button" data-g="" class="on">구분 없음</button>' +
-            '<button type="button" data-g="초등">초등</button>' +
-            '<button type="button" data-g="중등">중등</button>' +
-            '<button type="button" data-g="고등">고등</button>' +
+          '<div class="pick-label">구분 (선택)</div>' +
+          '<div class="pick-row" id="addLevelRow" role="group" aria-label="구분 (선택)"></div>' +
+          '<div id="addGradeBlock" hidden>' +
+            '<div class="pick-label">학년 (선택)</div>' +
+            '<div class="pick-row" id="addGradeRow" role="group" aria-label="학년 (선택)"></div>' +
           '</div>' +
           '<div class="sheet-actions">' +
             '<button type="button" class="btn-primary" id="addConfirm">' + SVG_PLUS + ' 추가</button>' +
           '</div>' +
           '<div class="member-mini" id="addMini"></div>' +
-          '<p class="sheet-note">이름만 넣어도 돼요. 구분은 나중에 이름 옆 버튼을 눌러 바꿀 수 있어요. 추가를 누르면 이름 칸이 비워지니 이어서 여러 명을 넣을 수 있어요.</p>';
+          '<p class="sheet-note">이름만 넣어도 돼요. 구분·학년은 나중에 이름 옆 버튼을 눌러 바꿀 수 있어요. 추가를 누르면 이름 칸이 비워지니 이어서 여러 명을 넣을 수 있어요.</p>';
         var input = $('addName');
         var err = $('addErr');
-        var gradeWrap = body.querySelector('.grade-pick');
-        gradeWrap.addEventListener('click', function (ev) {
-          var b = ev.target.closest ? ev.target.closest('button[data-g]') : null;
+        function paintPick() {
+          $('addLevelRow').innerHTML = levelButtonsHtml(pickedLevel);
+          var block = $('addGradeBlock');
+          if (pickedLevel) {
+            block.hidden = false;
+            $('addGradeRow').innerHTML = gradeButtonsHtml(pickedLevel, pickedGrade);
+          } else {
+            block.hidden = true;
+            $('addGradeRow').innerHTML = '';
+          }
+        }
+        $('addLevelRow').addEventListener('click', function (ev) {
+          var b = ev.target.closest ? ev.target.closest('button[data-level]') : null;
           if (!b) return;
-          picked = b.getAttribute('data-g');
-          var bs = gradeWrap.querySelectorAll('button');
-          for (var i = 0; i < bs.length; i++) bs[i].classList.toggle('on', bs[i] === b);
+          pickedLevel = normalizeLevel(b.getAttribute('data-level'));
+          if (!pickedLevel || (pickedGrade != null && pickedGrade > LEVEL_MAX[pickedLevel])) pickedGrade = null;
+          paintPick();
+        });
+        $('addGradeRow').addEventListener('click', function (ev) {
+          var b = ev.target.closest ? ev.target.closest('button[data-grade-num]') : null;
+          if (!b || !pickedLevel) return;
+          var g = b.getAttribute('data-grade-num');
+          pickedGrade = g === '' ? null : normalizeGradeNum(pickedLevel, g);
+          paintPick();
         });
         function renderMini() {
           var mini = $('addMini');
@@ -1219,7 +1380,7 @@
           if (!state.members.length) return;
           state.members.forEach(function (m) {
             var chip = document.createElement('span');
-            chip.textContent = m.grade ? m.name + ' · ' + m.grade : m.name;
+            chip.textContent = m.level ? m.name + ' · ' + badgeText(m) : m.name;
             mini.appendChild(chip);
           });
         }
@@ -1229,7 +1390,7 @@
           var dup = state.members.some(function (m) { return m.name === name; });
           if (dup) { err.textContent = '이미 명단에 있는 이름이에요.'; err.hidden = false; try { input.select(); } catch (e) {} return; }
           err.hidden = true;
-          state.members.push({ id: newId(), name: name, grade: normalizeGrade(picked) });
+          state.members.push({ id: newId(), name: name, level: pickedLevel, grade: pickedLevel ? normalizeGradeNum(pickedLevel, pickedGrade) : null });
           saveState();
           renderKids(); renderHeader(); renderMini();
           input.value = '';
@@ -1241,6 +1402,7 @@
           if (ev.key === 'Enter') { ev.preventDefault(); doAdd(); }
         });
         input.addEventListener('input', function () { err.hidden = true; });
+        paintPick();
         renderMini();
         setTimeout(function () { try { input.focus(); } catch (e) {} }, 60);
       });
@@ -1290,14 +1452,14 @@
       var t = (r.kids[m.id] || '').replace(/^\s+|\s+$/g, '');
       if (!t) return;
       wrote += 1;
-      var label = m.grade ? (m.name + ' (' + m.grade + ')') : m.name;
+      var label = exportLabel(m);
       lines.push('- ' + label + ': ' + t.replace(/\s*\n+\s*/g, ' / '));
     });
     if (includeEmpty) {
       state.members.forEach(function (m) {
         var t = (r.kids[m.id] || '').replace(/^\s+|\s+$/g, '');
         if (t) return;
-        var label = m.grade ? (m.name + ' (' + m.grade + ')') : m.name;
+        var label = exportLabel(m);
         lines.push('- ' + label + ': 특이사항 없음');
       });
     }
@@ -1380,8 +1542,8 @@
   function buildFormTableHtml() {
     var p = parseYMD(state.date);
     var r = recOf(state.date, false) || { handover: '', suggestion: '', kids: {} };
-    var counts = { '초등': 0, '중등': 0, '고등': 0 };
-    state.members.forEach(function (m) { if (counts.hasOwnProperty(m.grade)) counts[m.grade] += 1; });
+    var counts = { elem: 0, mid: 0, high: 0 };
+    state.members.forEach(function (m) { if (m.level && counts.hasOwnProperty(m.level)) counts[m.level] += 1; });
     var total = state.members.length;
     function num(n) { return n ? String(n) : ''; }
     var rows = [];
@@ -1407,9 +1569,9 @@
       '</tr>' +
       '<tr>' +
         '<td class="fp-head">남</td>' +
-        '<td class="fp-num">' + num(counts['초등']) + '</td>' +
-        '<td class="fp-num">' + num(counts['중등']) + '</td>' +
-        '<td class="fp-num">' + num(counts['고등']) + '</td>' +
+        '<td class="fp-num">' + num(counts.elem) + '</td>' +
+        '<td class="fp-num">' + num(counts.mid) + '</td>' +
+        '<td class="fp-num">' + num(counts.high) + '</td>' +
         '<td class="fp-num" colspan="2">' + total + '</td>' +
         '<td colspan="2"></td><td colspan="2"></td><td></td><td></td>' +
         '<td class="fp-num">' + total + '</td>' +
@@ -1498,9 +1660,9 @@
     });
   }
 
-  /* ══════════ 백업 · 복원 ══════════ */
+  /* ══════════ 백업 파일 저장 · 불러오기 ══════════ */
   function downloadBackup() {
-    var data = { app: 'voice-care-log', version: 1, exportedAt: new Date().toISOString(), members: state.members, records: state.records };
+    var data = { app: 'voice-care-log', version: 2, exportedAt: new Date().toISOString(), members: state.members, records: state.records };
     try {
       var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
       var url = URL.createObjectURL(blob);
@@ -1526,18 +1688,18 @@
       var obj = null;
       try { obj = JSON.parse(String(reader.result || '')); } catch (e) { obj = null; }
       if (!obj || typeof obj !== 'object' || !Array.isArray(obj.members) || !obj.records || typeof obj.records !== 'object') {
-        showToast('백업 파일을 읽을 수 없어요. 이 앱에서 저장한 JSON 파일인지 확인해 주세요.', 4200);
+        showToast('올바른 백업 파일이 아니에요. 이 앱에서 저장한 백업 파일인지 확인해 주세요.', 4200);
         return;
       }
       var parsed = parseLoaded(obj);
       stopThen(function () {
         if (isSheetOpen()) closeSheet();
-        openSheet('백업에서 복원', function (body) {
+        openSheet('백업 파일 불러오기', function (body) {
           body.innerHTML =
-            '<p class="rb-text" style="margin:0;font-size:14px;line-height:1.55;">지금 기기에 있는 명단과 기록이 백업 파일 내용으로 바뀌어요.<br>조원 ' + parsed.members.length + '명으로 복원해요.</p>' +
+            '<p class="rb-text" style="margin:0;font-size:14px;line-height:1.55;">지금 기기에 있는 명단과 기록이 백업 파일 내용으로 바뀌어요.<br>조원 ' + parsed.members.length + '명으로 되돌려요.</p>' +
             '<div class="sheet-actions">' +
               '<button type="button" class="btn-ghost" id="restoreCancel" style="flex:1;">취소</button>' +
-              '<button type="button" class="btn-primary" id="restoreOk">복원</button>' +
+              '<button type="button" class="btn-primary" id="restoreOk">불러오기</button>' +
             '</div>';
           $('restoreCancel').addEventListener('click', closeSheet);
           $('restoreOk').addEventListener('click', function () {
@@ -1547,7 +1709,7 @@
             saveState();
             closeSheet();
             renderAll();
-            showToast('백업을 복원했어요');
+            showToast('백업 파일을 불러왔어요');
           });
         });
       });
@@ -1563,8 +1725,8 @@
         body.innerHTML =
           '<div class="menu-list">' +
             '<button type="button" class="menu-item" id="menuInstall"><span class="mi-ic">' + SVG_DOWNLOAD + '</span><span class="mi-t"><b>홈 화면에 설치</b><span>앱처럼 열리고 오프라인에서도 돼요</span></span></button>' +
-            '<button type="button" class="menu-item" id="menuBackup"><span class="mi-ic">' + SVG_SAVE + '</span><span class="mi-t"><b>JSON 백업 저장</b><span>명단과 기록을 파일 하나로 보관해요</span></span></button>' +
-            '<button type="button" class="menu-item" id="menuRestore"><span class="mi-ic">' + SVG_UPLOAD + '</span><span class="mi-t"><b>JSON에서 복원</b><span>백업 파일을 불러와 되돌려요</span></span></button>' +
+            '<button type="button" class="menu-item" id="menuBackup"><span class="mi-ic">' + SVG_SAVE + '</span><span class="mi-t"><b>백업 파일 저장</b><span>명단과 기록을 파일 하나로 보관해요</span></span></button>' +
+            '<button type="button" class="menu-item" id="menuRestore"><span class="mi-ic">' + SVG_UPLOAD + '</span><span class="mi-t"><b>백업 파일 불러오기</b><span>저장해 둔 백업 파일로 되돌려요</span></span></button>' +
             '<button type="button" class="menu-item" id="menuReset"><span class="mi-ic danger">' + SVG_TRASH + '</span><span class="mi-t"><b>오늘 기록 초기화</b><span>작성한 기록만 지우고 조원 명단은 남겨요</span></span></button>' +
           '</div>' +
           '<p class="sheet-note">조원 이름과 기록은 이 기기에만 저장돼요. 서버로 보내지 않아요.</p>';
@@ -1610,7 +1772,7 @@
       if (micBtn) { onMicClick(micBtn.getAttribute('data-mic')); return; }
 
       var gradeBtn = t.closest('[data-grade]');
-      if (gradeBtn) { cycleGrade(gradeBtn.getAttribute('data-grade')); return; }
+      if (gradeBtn) { openGradeSheet(gradeBtn.getAttribute('data-grade')); return; }
 
       var delBtn = t.closest('[data-del]');
       if (delBtn) { showDeleteConfirm(delBtn.getAttribute('data-del')); return; }
@@ -1688,6 +1850,8 @@
     window.__voiceCareLog = {
       appendUniqueTranscript: appendUniqueTranscript,
       isRepeatOfTail: isRepeatOfTail,
+      badgeText: badgeText,
+      exportLabel: exportLabel,
       state: function () { return JSON.parse(JSON.stringify(state)); },
       session: function () {
         if (!activeSession) return null;
