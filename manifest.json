@@ -1,0 +1,21 @@
+{
+  "id": "./",
+  "name": "말로 보육일지 — 말로 쓰는 당직 기록",
+  "short_name": "말로 보육일지",
+  "description": "이름 옆 마이크를 누르고 말한 뒤 중지하면 저장되는 보육일지. 가입 없이 내 기기에만 저장되고 오프라인에서도 열립니다.",
+  "lang": "ko-KR",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait-primary",
+  "background_color": "#F4F5F7",
+  "theme_color": "#F4F5F7",
+  "categories": ["productivity", "utilities"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
