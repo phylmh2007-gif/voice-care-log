@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#F4F5F7">
 <meta name="description" content="이름 옆 마이크를 누르고 말한 뒤 중지하면 저장되는 당직 보육일지. 가입 없이 내 기기에만 저장되고 오프라인에서도 열립니다.">
-<meta name="app-version" content="4.2">
+<meta name="app-version" content="4.3">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -51,7 +51,7 @@
   }
   button { font-family: inherit; cursor: pointer; }
   button:focus-visible { outline: none; box-shadow: var(--focus); }
-  .app { max-width: 520px; margin: 0 auto; padding: 0 0 calc(204px + env(safe-area-inset-bottom)); min-height: 100vh; position: relative; }
+  .app { max-width: 520px; margin: 0 auto; padding: 0 0 calc(158px + env(safe-area-inset-bottom)); min-height: 100vh; position: relative; }
 
   /* ── 헤더 ── */
   .app-header {
@@ -324,40 +324,39 @@
   .preview-link:active { background: #F9FAFB; }
   .cta-row { display: flex; gap: 10px; }
   .dock-cta {
-    flex: 1 1 0; min-width: 0; height: 52px;
+    flex: 1 1 0; min-width: 0; height: 56px;
+    padding: 0 8px;
     border-radius: 14px; border: none;
     color: #fff;
-    font-size: 15px; font-weight: 800; letter-spacing: -0.01em;
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    letter-spacing: -0.01em;
     white-space: nowrap;
   }
+  .dock-cta svg { width: 19px; height: 19px; flex: none; }
+  .dock-cta .cta-t { display: flex; flex-direction: column; line-height: 1.16; text-align: left; min-width: 0; }
+  .dock-cta .cta-t b { font-weight: 800; }
   .dock-cta.blue { background: var(--accent); box-shadow: 0 6px 16px rgba(37,99,235,.24); }
   .dock-cta.dark { background: var(--ink); box-shadow: 0 6px 16px rgba(17,24,39,.18); }
   .dock-cta:active { transform: scale(.99); }
-  .dock-cta.small { font-size: 14px; letter-spacing: -0.03em; padding: 0 4px; }
+  .dock-cta.cta-mail { font-size: 16.5px; font-weight: 800; letter-spacing: -0.02em; }
+  .dock-cta.cta-share .cta-t b { font-size: 13.5px; letter-spacing: -0.03em; }
+  .dock-cta.cta-share .cta-t small { font-size: 10.5px; font-weight: 600; opacity: .78; letter-spacing: -0.01em; }
   @media (max-width: 370px) {
-    .dock-cta.small { font-size: 13px; }
+    .dock-cta.cta-mail { font-size: 15px; }
+    .dock-cta.cta-share { gap: 5px; padding: 0 4px; }
+    .dock-cta.cta-share svg { width: 16px; height: 16px; }
+    .dock-cta.cta-share .cta-t b { font-size: 12.5px; letter-spacing: -0.04em; }
   }
-  @media (max-width: 345px) {
-    .dock-cta.small { font-size: 12px; letter-spacing: -0.04em; padding: 0 2px; }
+  @media (max-width: 340px) {
+    .dock-cta.cta-share svg { display: none; }
+    .dock-cta.cta-share .cta-t { text-align: center; }
   }
-  .mail-cta {
-    width: 100%; height: 46px;
-    border-radius: 13px;
-    border: 1.5px solid var(--accent-line);
-    background: var(--accent-soft);
-    color: var(--accent-ink);
-    font-size: 14.5px; font-weight: 800; letter-spacing: -0.01em;
-    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
-    white-space: nowrap;
-  }
-  .mail-cta svg { width: 17px; height: 17px; flex: none; }
-  .mail-cta:active { background: #DBEAFE; }
 
   .reset-bar {
     position: fixed;
     left: 50%;
     transform: translateX(-50%);
-    bottom: calc(var(--bar-h, 176px) + 10px);
+    bottom: calc(var(--bar-h, 128px) + 10px);
     width: min(calc(100% - 24px), 496px);
     background: #fff;
     border: 1px solid #FED7AA;
@@ -370,30 +369,11 @@
   .rb-text { font-size: 13px; line-height: 1.45; color: #9A3412; font-weight: 700; }
   .rb-actions { display: flex; justify-content: flex-end; gap: 8px; }
 
-  /* ── 파일 공유가 막힌 창에서 띄우는 안내 배너 ── */
-  .share-guide {
-    position: fixed;
-    left: 50%;
-    transform: translateX(-50%);
-    bottom: calc(var(--bar-h, 176px) + 10px);
-    width: min(calc(100% - 24px), 496px);
-    background: #fff;
-    border: 1px solid #FED7AA;
-    border-radius: 16px;
-    box-shadow: 0 12px 32px rgba(17,24,39,.16);
-    padding: 12px 14px;
-    display: flex; flex-direction: column; gap: 10px;
-    z-index: 45;
-  }
-  .sg-text { font-size: 13px; line-height: 1.5; color: #9A3412; font-weight: 700; word-break: keep-all; }
-  .sg-actions { display: flex; justify-content: flex-end; gap: 8px; }
-  .sg-actions .ic-btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 800; }
-
   .toast {
     position: fixed;
     left: 50%;
     transform: translate(-50%, 8px);
-    bottom: calc(var(--bar-h, 176px) + 20px);
+    bottom: calc(var(--bar-h, 128px) + 20px);
     max-width: min(360px, calc(100% - 32px));
     background: #111827;
     color: #fff;
@@ -469,14 +449,15 @@
   .form-table .fp-sub { background: #F8FAFC; font-weight: 800; text-align: left; padding: 4px 6px; font-size: 10.5px; }
   .form-table .fp-name { text-align: center; font-weight: 700; font-size: 10.5px; padding: 4px 2px; }
   .fp-actions { display: flex; gap: 10px; margin-top: 14px; }
-  .fp-actions .dock-cta { height: 50px; font-size: 14.5px; }
-  .fp-actions.fp-mail { margin-top: 8px; }
-  .fp-actions.fp-mail .mail-cta { height: 48px; font-size: 15px; }
-  .fp-share-fail {
-    margin-top: 10px; padding: 10px 12px; border-radius: 11px;
-    background: #FFF7ED; border: 1px solid #FED7AA; color: #9A3412;
-    font-size: 12.5px; font-weight: 700; line-height: 1.5; word-break: keep-all;
+  .fp-save-btn {
+    width: 100%; height: 48px;
+    border-radius: 13px; border: 1.5px solid var(--line2);
+    background: #fff; color: var(--ink2);
+    font-size: 14px; font-weight: 800;
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
   }
+  .fp-save-btn svg { width: 17px; height: 17px; }
+  .fp-save-btn:active { background: #F9FAFB; }
   .doc-meta { display: flex; gap: 8px; margin: 0 0 12px; }
   .doc-meta label {
     flex: 1 1 0; min-width: 0;
@@ -662,94 +643,29 @@
     font-size: 13px; font-weight: 700;
   }
   .dc-chip:active { background: var(--accent-soft); }
-  .mail-preview { border: 1px solid var(--line); border-radius: 14px; background: #F9FAFB; padding: 10px 12px; }
-  .mp-line { display: flex; gap: 8px; align-items: baseline; }
-  .mp-k { font-size: 11.5px; font-weight: 800; color: var(--sub); width: 34px; flex: none; }
-  .mp-v { font-size: 14px; font-weight: 800; color: var(--ink); overflow-wrap: anywhere; }
-  .mp-body {
-    margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line);
-    max-height: 116px; overflow: auto;
-    white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere;
-    font-size: 12.5px; line-height: 1.55; color: var(--ink2);
-    -webkit-overflow-scrolling: touch;
-  }
-  .mp-meta { margin-top: 7px; font-size: 11.5px; color: var(--sub); font-weight: 600; }
-  .mail-warn {
-    margin-top: 8px; padding: 9px 11px; border-radius: 10px;
-    background: #FFF7ED; border: 1px solid #FED7AA; color: #9A3412;
-    font-size: 12.5px; line-height: 1.5; font-weight: 600;
-  }
-  .mail-send { margin-top: 16px; display: flex; flex-direction: column; gap: 8px; }
-  .sheet-foot .mail-send { margin-top: 0; }
-  .mail-open-btn {
-    width: 100%; min-height: 56px; padding: 6px 14px;
+  /* ── 메일 보내기 버튼 · 결과 안내 (v4.3) ── */
+  .mail-send { display: flex; flex-direction: column; gap: 8px; }
+  .mail-send-btn {
+    width: 100%; height: 54px; padding: 0 14px;
     border: none; border-radius: 14px;
     background: var(--accent); color: #fff;
-    display: inline-flex; align-items: center; justify-content: center; gap: 9px;
-    text-decoration: none; text-align: left;
+    font-size: 16.5px; font-weight: 800; letter-spacing: -0.01em;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    white-space: nowrap;
     box-shadow: 0 6px 16px rgba(37,99,235,.24);
   }
-  .mail-open-btn svg { width: 20px; height: 20px; flex: none; }
-  .mail-open-btn .mob-t { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.22; }
-  .mail-open-btn b { font-size: 16.5px; font-weight: 800; letter-spacing: -0.01em; }
-  .mail-open-btn small { font-size: 11.5px; font-weight: 600; opacity: .92; }
-  .mail-open-btn:active { transform: scale(.99); }
-  .mail-two { display: flex; gap: 8px; }
-  .mail-save-btn {
-    flex: 1 1 auto; min-width: 0; height: 46px; padding: 0 8px;
-    border-radius: 12px; border: 1.5px solid var(--line2);
-    background: #fff; color: var(--ink);
-    font-size: 13.5px; font-weight: 800; letter-spacing: -0.02em;
-    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-    white-space: nowrap;
-  }
-  .mail-save-btn svg { width: 16px; height: 16px; flex: none; }
-  .mail-save-btn:active { background: #F9FAFB; }
-  .mail-save-btn.saved { border-color: #A7F3D0; background: var(--ok-soft); color: #065F46; }
-  .mail-copy-btn {
-    flex: none; height: 46px; padding: 0 14px;
-    border-radius: 12px; border: 1.5px solid var(--line2);
-    background: #fff; color: var(--ink2);
-    font-size: 13.5px; font-weight: 800;
-    display: inline-flex; align-items: center; justify-content: center;
-    white-space: nowrap;
-  }
-  .mail-copy-btn:active { background: #F9FAFB; }
-  @media (max-width: 350px) {
-    .mail-save-btn { font-size: 12px; padding: 0 4px; gap: 4px; }
-    .mail-save-btn svg { display: none; }
-    .mail-copy-btn { padding: 0 11px; font-size: 12.5px; }
-  }
-  .mail-share-btn {
-    width: 100%; height: 46px;
-    border-radius: 13px; border: 1.5px solid var(--accent-line);
-    background: var(--accent-soft); color: var(--accent-ink);
-    font-size: 14px; font-weight: 800;
-    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
-  }
-  .mail-share-btn svg { width: 16px; height: 16px; }
-  .mail-saved-tag {
-    align-self: center;
-    display: inline-flex; align-items: center; gap: 5px;
-    font-size: 12.5px; font-weight: 800; color: #065F46;
-  }
-  .mail-saved-tag svg { width: 14px; height: 14px; }
-  .mail-fail {
+  .mail-send-btn svg { width: 19px; height: 19px; flex: none; }
+  .mail-send-btn:active { transform: scale(.99); }
+  .mail-send-btn:disabled { opacity: .6; cursor: default; box-shadow: none; transform: none; }
+  .mail-status {
     padding: 10px 12px; border-radius: 11px;
-    background: #FFF7ED; border: 1px solid #FED7AA; color: #9A3412;
-    font-size: 12.5px; font-weight: 700; line-height: 1.5; word-break: keep-all;
+    font-size: 13px; font-weight: 700; line-height: 1.5; word-break: keep-all;
+    text-align: center;
   }
-  .inapp-tip {
-    margin: 0 0 10px; padding: 9px 11px; border-radius: 10px;
-    background: #EFF6FF; border: 1px solid #BFDBFE; color: #1E40AF;
-    font-size: 12.5px; font-weight: 700; line-height: 1.5; word-break: keep-all;
-  }
-  .mail-send-note { margin: 0; font-size: 12px; color: var(--sub); line-height: 1.5; text-align: center; }
-  .mail-done {
-    padding: 10px 12px; border-radius: 11px;
-    background: var(--ok-soft); border: 1px solid #A7F3D0; color: #065F46;
-    font-size: 13px; font-weight: 700; line-height: 1.5;
-  }
+  .mail-status.info { background: var(--accent-soft); border: 1px solid #BFDBFE; color: var(--accent-ink); }
+  .mail-status.ok { background: var(--ok-soft); border: 1px solid #A7F3D0; color: #065F46; }
+  .mail-status.err { background: var(--rec-soft); border: 1px solid var(--rec-line); color: #991B1B; }
+  .mail-send-note { margin: 0; font-size: 12px; color: var(--sub); line-height: 1.5; text-align: center; word-break: keep-all; }
 
   .menu-list { display: flex; flex-direction: column; gap: 8px; }
   .menu-sep { height: 1px; background: var(--line); margin: 14px 2px 12px; }
@@ -826,19 +742,10 @@
   <nav class="bottom-bar" aria-label="작업">
     <button type="button" class="preview-link" id="formPreviewBtn"></button>
     <div class="cta-row">
-      <button type="button" class="dock-cta blue small" id="hwpxSaveBtn" aria-label="한글 문서(.hwpx) 저장">한글 문서(.hwpx) 저장</button>
-      <button type="button" class="dock-cta dark" id="hwpxShareBtn" aria-label="한글 문서 보내기">한글 문서 보내기</button>
+      <button type="button" class="dock-cta blue cta-mail" id="mailBtn" aria-label="메일 보내기">메일 보내기</button>
+      <button type="button" class="dock-cta dark cta-share" id="shareBtn" aria-label="휴대폰으로 공유하기 (카톡·문자 등)">휴대폰으로 공유하기</button>
     </div>
-    <button type="button" class="mail-cta" id="mailBtn" aria-label="메일로 보내기"></button>
   </nav>
-
-  <div class="share-guide" id="shareGuide" role="alertdialog" aria-label="파일 공유 안내" hidden>
-    <span class="sg-text" id="shareGuideText"></span>
-    <div class="sg-actions">
-      <button type="button" class="ic-btn" id="shareGuideClose">닫기</button>
-      <button type="button" class="ic-btn primary" id="shareGuideSave">한글 문서(.hwpx) 저장</button>
-    </div>
-  </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -860,6 +767,9 @@
 <script>
 (function () {
   'use strict';
+
+  // 메일 자동 발송기(Google Apps Script 웹 앱) 주소 — 배포해서 받은 주소를 아래 따옴표 안에 붙여넣으면 바로 발송돼요.
+  const MAIL_RELAY_URL = 'https://script.google.com/macros/s/AKfycbwI7DGLnnbmjlgWXfuPopp1KgGO1D0o0CrQV0HJGPJqqFdsjU_Hjf_cUuORSzKm-veTPw/exec';
 
   var STORAGE_KEY = 'voice-care-log:v1';
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
@@ -1757,7 +1667,6 @@
     var ids = [];
     if (document.querySelector('[data-confirm-del]:not([hidden])')) ids.push('del');
     if ($('resetBar') && !$('resetBar').hidden) ids.push('reset');
-    if ($('shareGuide') && !$('shareGuide').hidden) ids.push('shareguide');
     if (isSheetOpen()) ids.push('sheet');
     BackNav.set(ids);
   }
@@ -1997,20 +1906,13 @@
           '<div id="fpPaper">' + buildFormTableHtml() + '</div>' +
           '<p class="sheet-note">실제 보육일지(.hwp)와 같은 표 구성이에요. 위의 조 이름·당직 교사를 바꾸는 대로 문서 맨 위에 그대로 들어가요.</p>' +
           '<div class="fp-actions">' +
-            '<button type="button" class="dock-cta blue" id="fpHwpxSave" aria-label="한글 문서(.hwpx) 저장">한글 문서(.hwpx) 저장</button>' +
-            '<button type="button" class="dock-cta dark" id="fpHwpxShare" aria-label="한글 문서 보내기">한글 문서 보내기</button>' +
-          '</div>' +
-          '<div class="fp-actions fp-mail">' +
-            '<button type="button" class="mail-cta" id="fpMailBtn" aria-label="메일로 보내기">' + SVG_MAIL + '<span>메일로 보내기</span></button>' +
-          '</div>' +
-          '<div class="fp-share-fail" id="fpShareFail" role="alert" hidden></div>';
+            '<button type="button" class="fp-save-btn" id="fpHwpxSave" aria-label="한글 문서(.hwpx) 저장">' + SVG_DOC + '<span>한글 문서(.hwpx) 저장</span></button>' +
+          '</div>';
         bindDocMeta('fp', function () {
           var paper = $('fpPaper');
           if (paper) paper.innerHTML = buildFormTableHtml();
         });
         $('fpHwpxSave').addEventListener('click', function () { doHwpxSave(); });
-        $('fpHwpxShare').addEventListener('click', function () { doHwpxShare('fp'); });
-        $('fpMailBtn').addEventListener('click', openMailSheet);
       }, true);
     });
   }
@@ -2054,161 +1956,54 @@
     document.body.removeChild(a);
     setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
   }
-  /* ══════════ 저장 상태 · 공유 MIME 폴백 (v4.2) ══════════ */
-  // 같은 내용을 이 화면에서 이미 한글 파일로 저장했는지 기억한다.
-  // (공유가 막혔을 때 ‘방금 저장한 파일을 첨부해 주세요’ 안내와 ‘이미 저장됨’ 표시에 쓴다)
-  var savedHwpx = { sig: '', name: '' };
-  function docSignature() {
-    try { return JSON.stringify(docData()); } catch (e) { return ''; }
-  }
-  function markHwpxSaved(name) {
-    savedHwpx = { sig: docSignature(), name: name || hwpxFileName() };
-    refreshSavedUi();
-  }
-  function isHwpxSaved() {
-    return !!savedHwpx.sig && savedHwpx.sig === docSignature();
-  }
-  function refreshSavedUi() {
-    var tag = $('mailSavedTag');
-    if (tag) tag.hidden = !isHwpxSaved();
-    var btn = $('mailSaveBtn');
-    if (btn) btn.classList.toggle('saved', isHwpxSaved());
-  }
-  // 안드로이드 인앱 브라우저(카카오톡·네이버 등)인지 알아본다. 단독 실행 앱(PWA)은 제외.
-  function inAppName() {
-    var ua = navigator.userAgent || '';
-    try { if (isStandalone()) return ''; } catch (e) {}
-    if (/KAKAOTALK/i.test(ua)) return '카카오톡';
-    if (/NAVER\(inapp/i.test(ua)) return '네이버';
-    if (/DaumApps|Daum\b/i.test(ua)) return '다음';
-    if (/FBAN|FBAV|Instagram/i.test(ua)) return 'SNS 앱';
-    if (/Line\//i.test(ua)) return '라인';
-    if (/MicroMessenger/i.test(ua)) return '위챗';
-    if (/Pickle/i.test(ua)) return '피클';
-    if (/;\s*wv\)/i.test(ua)) return '앱';
-    return '';
-  }
-
-  // 한글 파일 공유 MIME 순서 — 앞에서부터 canShare를 확인해 되는 형식으로만 공유한다.
-  var SHARE_MIMES = ['application/hwp+zip', 'application/octet-stream', 'application/zip'];
-  function shareCapableFile(h, mime) {
-    if (typeof navigator.share !== 'function') return null;
-    var f;
-    try { f = new File([h ? h.blob : 'x'], h ? h.name : 'test.hwpx', { type: mime }); } catch (e) { return null; }
-    if (typeof navigator.canShare === 'function') {
-      try { if (!navigator.canShare({ files: [f] })) return null; } catch (e) { return null; }
-    }
-    return f;
-  }
-  function shareSupported() {
-    for (var i = 0; i < SHARE_MIMES.length; i++) {
-      if (shareCapableFile(null, SHARE_MIMES[i])) return true;
-    }
-    return false;
-  }
-  // cb(status, mime) — status: 'ok' | 'abort' | 'fail'
-  // 사용자가 공유 창을 닫은 것(AbortError)은 즉시 끝내고 다른 형식으로 다시 시도하지 않는다.
-  function shareFileSequence(h, basePayload, cb) {
-    if (typeof navigator.share !== 'function') { cb('fail', ''); return; }
-    var list = [];
-    for (var i = 0; i < SHARE_MIMES.length; i++) {
-      var f = shareCapableFile(h, SHARE_MIMES[i]);
-      if (f) list.push({ mime: SHARE_MIMES[i], file: f });
-    }
-    if (!list.length) { cb('fail', ''); return; }
-    var idx = 0;
-    function next() {
-      if (idx >= list.length) { cb('fail', ''); return; }
-      var c = list[idx]; idx += 1;
-      var data = {};
-      for (var k in basePayload) { if (Object.prototype.hasOwnProperty.call(basePayload, k)) data[k] = basePayload[k]; }
-      data.files = [c.file];
-      var p;
-      try { p = navigator.share(data); } catch (e) { next(); return; }
-      if (p && typeof p.then === 'function') {
-        p.then(function () { cb('ok', c.mime); }, function (err) {
-          if (err && err.name === 'AbortError') { cb('abort', c.mime); return; }
-          next();
-        });
-      } else {
-        cb('ok', c.mime);
-      }
-    }
-    next();
-  }
-
-  function shareFailText(where) {
-    var saveBtn = where === 'mail' ? '[한글 파일(.hwpx) 따로 저장]' : '[한글 문서(.hwpx) 저장]';
-    var msg = '이 창에서는 파일 공유가 막혀 있어요. 오른쪽 위 ⋮ → ‘Chrome에서 열기’를 누르시거나, ' + saveBtn + '으로 받아 메일·카톡에 첨부해 주세요.';
-    if (isHwpxSaved()) msg += ' 방금 저장한 파일(내 파일 → 다운로드)을 첨부해 주세요.';
-    return msg;
-  }
-  function hideShareGuide() {
-    var g = $('shareGuide');
-    if (g && !g.hidden) { g.hidden = true; syncBackNav(); }
-  }
-  function showShareFail(where) {
-    var msg = shareFailText(where);
-    if (where === 'mail') {
-      var mf = $('mailShareFail');
-      if (mf) { mf.textContent = msg; mf.hidden = false; }
-      return;
-    }
-    if (where === 'fp') {
-      var ff = $('fpShareFail');
-      if (ff) {
-        ff.textContent = msg; ff.hidden = false;
-        try { ff.scrollIntoView({ block: 'nearest' }); } catch (e) {}
-      }
-      return;
-    }
-    var g = $('shareGuide');
-    if (g) {
-      $('shareGuideText').textContent = msg;
-      g.hidden = false;
-      syncBackNav();
-    }
-  }
-
   function doHwpxSave() {
     stopThen(function () {
       try {
         var h = makeHwpx();
         downloadBlob(h.blob, h.name);
-        markHwpxSaved(h.name);
-        hideShareGuide();
         showToast(h.name + ' 파일을 저장했어요', 3400);
       } catch (e) {
         showToast('한글 문서를 만들지 못했어요. 잠시 뒤 다시 눌러 주세요.', 3800);
       }
     });
   }
-  // 한글 문서 보내기 — 공유 창만 연다. 공유가 막혀 있어도 절대 파일을 자동으로 또 받지 않는다.
-  function doHwpxShare(where) {
-    where = where || 'bar';
-    // 휴대폰 공유 창은 누른 직후 바로 열어야 해서 녹음 중이 아니면 곧바로 만든다.
-    if (activeSession) { requestStop(activeSession, function () { doHwpxShare(where); }); return; }
-    var h;
-    try { h = makeHwpx(); } catch (e) {
-      showToast('한글 문서를 만들지 못했어요. 잠시 뒤 다시 눌러 주세요.', 3800);
-      return;
-    }
-    if (where === 'fp') { var ff = $('fpShareFail'); if (ff) { ff.hidden = true; ff.textContent = ''; } }
-    if (where === 'mail') { var mf = $('mailShareFail'); if (mf) { mf.hidden = true; mf.textContent = ''; } }
-    shareFileSequence(h, { title: h.name }, function (status) {
-      if (status === 'ok') { showToast('보내기 창을 열었어요', 2400); return; }
-      if (status === 'abort') return;
-      showShareFail(where);
+
+  /* ══════════ 휴대폰으로 공유하기 (v4.3) ══════════ */
+  // 크롬은 .hwpx 파일 공유를 막아 두었기 때문에, 파일이 아니라 ‘보육일지 글자’를
+  // 폰 공유 창(카톡·문자·메일 등)으로 넘긴다. 공유 창이 없는 PC에서는 클립보드로 복사한다.
+  function copyShareText(text) {
+    copyText(text, function (ok) {
+      showToast(ok ? '복사 완료! 원하는 앱에 붙여넣기 하세요.' : '복사가 막혔어요. 보육일지 내용을 길게 눌러 직접 복사해 주세요.', 3600);
     });
   }
+  function doSharePhone() {
+    // 녹음 중이면 먼저 멈춰서 저장한 뒤 공유한다.
+    if (activeSession) { requestStop(activeSession, function () { doSharePhone(); }); return; }
+    var title = mailSubjectText();
+    var text = buildMailBody();
+    if (typeof navigator.share !== 'function') { copyShareText(text); return; }
+    var p;
+    try { p = navigator.share({ title: title, text: text }); }
+    catch (e) { copyShareText(text); return; }
+    if (p && typeof p.then === 'function') {
+      p.then(function () { showToast('공유 창을 열었어요', 2000); }, function (err) {
+        if (err && err.name === 'AbortError') return;  // 사용자가 공유 창을 닫음
+        copyShareText(text);
+      });
+    } else {
+      showToast('공유 창을 열었어요', 2000);
+    }
+  }
 
-  /* ══════════ 메일로 보내기 (v4.1) ══════════ */
-  // 회원가입·서버 없이, 이 기기에 저장해 둔 ‘내 메일’·‘다른 선생님 메일’을 골라
-  // 한글 문서(.hwpx)를 먼저 저장하고 메일 쓰기 화면을 여는 기능.
+  /* ══════════ 메일 보내기 (v4.3) ══════════ */
+  // 받는 사람(내 메일·다른 선생님 메일·직접 입력)을 고르고 [한글 파일 메일로 보내기] 한 번을 누르면,
+  // 보육일지 한글 문서(.hwpx)를 만들어 무료 Google Apps Script 발송기를 거쳐 그 메일로 바로 보낸다.
   var MAIL_KEY = 'voice-care-log:mail:v1';
-  var MAILTO_MAX = 1500;
   var MAIL_DOMAINS = ['naver.com', 'gmail.com', 'daum.net', 'kakao.com'];
-  var MAIL_LONG_NOTICE = '보육일지 내용이 길어 복사해 두었어요. 붙여넣기 하시거나 저장된 한글 파일을 첨부해 주세요.';
+  var MAIL_UNSET_MSG = '메일 자동 발송 연결 준비 중이에요. 잠시 후 다시 이용해 주세요.';
+  var MAIL_DONE_MSG = '메일을 보냈어요! (파일 첨부 완료)';
+  var MAIL_FAIL_MSG = '메일을 보내지 못했어요. 잠시 뒤 다시 해 보거나, 인터넷 연결을 확인해 주세요.';
+  var MAIL_SENDING_MSG = '한글 파일을 만들어 보내는 중이에요…';
   var mailStore = { self: '', teachers: [] };
   var mailSeq = 0;
 
@@ -2283,14 +2078,6 @@
     if (!wrote) lines.push(d.members.length ? '(기록된 조원 없음)' : '(조원 없음)');
     return lines.join('\n');
   }
-  function buildMailUrl(to, bodyText, subjectText) {
-    var subj = subjectText == null ? mailSubjectText() : subjectText;
-    var b = bodyText == null ? buildMailBody() : bodyText;
-    return 'mailto:' + to + '?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(b);
-  }
-  function mailShareSupported() {
-    return shareSupported();
-  }
   // 메일 주소 칸 아래에 붙는 @도메인 빠른 입력 칩 (아이디만 적고 한 번에 채우기)
   function bindEmailField(input, chipsEl, onVal) {
     function paintChips() {
@@ -2317,41 +2104,40 @@
     paintChips();
   }
 
+  // 메일 발송기 주소 — 비어 있으면 아직 연결 전이라는 안내만 보여 준다(거짓 성공 금지).
+  function mailRelayEndpoint() {
+    try { return String(MAIL_RELAY_URL || '').trim(); } catch (e) { return ''; }
+  }
+  // 한글 파일(Blob)을 메일 본문에 담을 Base64 글자로 바꾼다.
+  function blobToBase64(blob, cb) {
+    try {
+      var reader = new FileReader();
+      reader.onload = function () {
+        var s = String(reader.result || '');
+        var i = s.indexOf(',');
+        cb(i >= 0 ? s.slice(i + 1) : '');
+      };
+      reader.onerror = function () { cb(null); };
+      reader.readAsDataURL(blob);
+    } catch (e) { cb(null); }
+  }
+
   function openMailSheet() {
     stopThen(function () {
       var sel = { type: mailStore.self ? 'self' : '', id: null };
       var confirmDel = null;
-      var subject = mailSubjectText();
-      var allBody = buildMailBody();
-      var longBody = allBody.length > MAILTO_MAX;
-      var shareOk = mailShareSupported();
-      var inapp = inAppName();
-      var inappTipOn = !!inapp || (!shareOk && /Android/i.test(navigator.userAgent || ''));
+      var sending = false;
+
       var footHtml =
         '<div class="mail-send">' +
-          // ① 메일 앱 열기 — 진짜 링크(<a href="mailto:...">) 하나만 연다. 파일 저장은 절대 같이 하지 않는다.
-          '<a class="mail-open-btn" id="mailOpenBtn" href="#" role="button" aria-label="메일 앱 열기 (받는 사람·제목·본문 자동)">' +
-            SVG_MAIL + '<span class="mob-t"><b>메일 앱 열기</b><small>받는 사람·제목·본문 자동</small></span>' +
-          '</a>' +
-          '<div class="mail-two">' +
-            // ② 한글 파일(.hwpx) 따로 저장 — 필요할 때만 누른다.
-            '<button type="button" class="mail-save-btn" id="mailSaveBtn" aria-label="한글 파일(.hwpx) 따로 저장">' + SVG_DOC + '<span>한글 파일(.hwpx) 따로 저장</span></button>' +
-            '<button type="button" class="mail-copy-btn" id="mailCopyBtn" aria-label="본문 복사">' + SVG_COPY + '<span>본문 복사</span></button>' +
-          '</div>' +
-          '<div class="mail-saved-tag" id="mailSavedTag" role="status" hidden>' + SVG_CHECK + '<span>이미 저장됨 · 내 파일 → 다운로드</span></div>' +
-          '<button type="button" class="mail-share-btn" id="mailShareBtn"' + (shareOk ? '' : ' hidden') + '>' + SVG_SHARE + '<span>한글 파일째 폰 공유로 보내기</span></button>' +
-          '<div class="mail-fail" id="mailShareFail" role="alert" hidden></div>' +
-          '<p class="mail-send-note" id="mailSendNote">메일 화면이 안 열리면 [본문 복사] 후 메일 앱에 붙여넣고, 저장한 한글 파일을 첨부해 주세요.</p>' +
-          '<div class="mail-done" id="mailDone" role="status" hidden></div>' +
+          '<button type="button" class="mail-send-btn" id="mailSendBtn" aria-label="한글 파일 메일로 보내기">' + SVG_MAIL + '<span>한글 파일 메일로 보내기</span></button>' +
+          '<div class="mail-status" id="mailStatus" role="status" aria-live="polite" hidden></div>' +
+          '<p class="mail-send-note" id="mailSendNote">작성한 내용을 한글 파일(.hwpx)로 만들어 선택한 메일로 바로 보내드려요.</p>' +
         '</div>';
 
-      openSheet('메일로 보내기', function (body) {
+      openSheet('메일 보내기', function (body) {
         body.innerHTML =
           '<div class="mail-root" id="mailRoot">' +
-            '<div class="inapp-tip" id="inappTip"' + (inappTipOn ? '' : ' hidden') + '>' +
-              (inapp ? '지금은 ‘' + esc(inapp) + '’ 안에서 열고 있어요. ' : '지금은 앱 안에서 열고 있어요. ') +
-              '메일 화면이나 폰 공유가 안 열리면 오른쪽 위 ⋮ → ‘Chrome에서 열기’를 눌러 주세요.' +
-            '</div>' +
             '<div class="mail-label">받는 사람</div>' +
             '<div class="rc-list" id="rcList" role="radiogroup" aria-label="받는 사람">' +
               '<div class="rc-card" id="rcSelf" data-rc="self">' +
@@ -2383,54 +2169,26 @@
               '</div>' +
             '</div>' +
             '<div class="field-err" id="mailErr" role="alert" hidden></div>' +
-            '<div class="mail-label">보낼 내용</div>' +
-            '<div class="mail-preview">' +
-              '<div class="mp-line"><span class="mp-k">제목</span><span class="mp-v" id="mpSubject"></span></div>' +
-              '<div class="mp-body" id="mpBody"></div>' +
-              '<div class="mp-meta" id="mpMeta"></div>' +
-            '</div>' +
-            (longBody ? '<div class="mail-warn" id="mailLongNote">보육일지 내용이 길어요. ‘메일 앱 열기’를 누르면 본문은 복사되고 메일에는 안내 글만 들어가요. 열린 메일 화면에 붙여넣거나 저장된 한글 파일을 첨부해 주세요.</div>' : '') +
           '</div>';
 
         var root = $('mailRoot');
         var selfIn = $('mailSelf');
         var directIn = $('mailDirect');
-        $('mpSubject').textContent = subject;
-        $('mpBody').textContent = allBody;
-        $('mpMeta').textContent = '본문 ' + allBody.length + '자 · 한글 파일 ' + hwpxFileName() + (longBody ? ' · 길어서 본문은 복사로 바뀜' : '');
         selfIn.value = mailStore.self || '';
         $('selfTag').hidden = !mailStore.self;
-        $('mailSendNote').textContent = longBody
-          ? '보육일지 내용이 길어 메일 본문에는 안내 글만 들어가요. ‘메일 앱 열기’를 누르면 본문이 복사돼요. 붙여넣거나 저장한 한글 파일을 첨부해 주세요.'
-          : '메일 화면이 안 열리면 [본문 복사] 후 메일 앱에 붙여넣고, 저장한 한글 파일을 첨부해 주세요.';
-        refreshSavedUi();
 
-        // 지금 고른 받는 사람이 올바른 메일 주소면 그 주소를 돌려준다(오류 표시 없음).
-        function currentRecipient() {
-          if (sel.type === 'self') { var v = cleanEmail(selfIn.value); return emailOk(v) ? v : ''; }
-          if (sel.type === 'teacher') { var t = mailTeacherOf(sel.id); return t ? t.email : ''; }
-          if (sel.type === 'direct') { var d = cleanEmail(directIn.value); return emailOk(d) ? d : ''; }
-          return '';
-        }
-        // ‘메일 앱 열기’ 진짜 링크의 주소를 받는 사람에 맞춰 미리 갱신해 둔다.
-        function paintMailOpen() {
-          var a = $('mailOpenBtn');
-          if (!a) return;
-          var to = currentRecipient();
-          if (to) {
-            var bodyText = longBody ? MAIL_LONG_NOTICE : allBody;
-            a.setAttribute('href', buildMailUrl(to, bodyText, subject));
-          } else {
-            a.setAttribute('href', '#');
-          }
+        function setStatus(kind, msg) {
+          var el = $('mailStatus');
+          if (!el) return;
+          if (!msg) { el.hidden = true; el.textContent = ''; el.className = 'mail-status'; return; }
+          el.className = 'mail-status ' + kind;
+          el.textContent = msg;
+          el.hidden = false;
         }
 
         function setSel(type, id) {
           var nextType = type || '', nextId = id || null;
-          if (sel.type !== nextType || sel.id !== nextId) {
-            var dn = $('mailDone');
-            if (dn) { dn.hidden = true; dn.textContent = ''; }
-          }
+          if (sel.type !== nextType || sel.id !== nextId) setStatus('', '');
           sel.type = nextType; sel.id = nextId;
           paintSel();
         }
@@ -2453,7 +2211,6 @@
             var hd = cards[i].querySelector('.rc-head');
             if (hd) hd.setAttribute('aria-checked', on ? 'true' : 'false');
           }
-          paintMailOpen();
         }
         function setErr(msg, el) {
           var e = $('mailErr');
@@ -2516,10 +2273,10 @@
         bindEmailField(selfIn, $('selfChips'), onSelfVal);
         bindEmailField(directIn, $('directChips'), function () { setErr('', null); });
         selfIn.addEventListener('focus', function () { setSel('self', null); });
-        selfIn.addEventListener('input', function () { if (sel.type !== 'self') setSel('self', null); paintMailOpen(); });
+        selfIn.addEventListener('input', function () { if (sel.type !== 'self') setSel('self', null); });
         directIn.addEventListener('focus', function () { setSel('direct', null); });
-        directIn.addEventListener('input', function () { if (sel.type !== 'direct') setSel('direct', null); paintMailOpen(); });
-        root.addEventListener('input', refreshSavedUi);
+        directIn.addEventListener('input', function () { if (sel.type !== 'direct') setSel('direct', null); });
+        root.addEventListener('input', function () { if (!sending) setStatus('', ''); });
 
         // 다른 선생님 메일 추가 폼
         var addForm = $('addTeacherForm');
@@ -2578,8 +2335,7 @@
             confirmDel = null;
             if (sel.type === 'teacher' && sel.id === id) {
               sel.type = mailStore.self ? 'self' : ''; sel.id = null;
-              var dn = $('mailDone');
-              if (dn) { dn.hidden = true; dn.textContent = ''; }
+              setStatus('', '');
             }
             renderTeachers();
             showToast('메일을 저장 목록에서 뺐어요');
@@ -2609,80 +2365,62 @@
           return null;
         }
 
-        // ① 메일 앱 열기 — 진짜 메일 링크(<a href="mailto:...">) 하나만 단독으로 연다.
-        //    파일 저장은 여기서 절대 같이 하지 않는다 (다운로드 확인 팝업이 메일 링크를 삼키는 문제 방지).
-        function doOpenMail(ev) {
+        function finishSend(kind, msg) {
+          sending = false;
+          var btn = $('mailSendBtn');
+          if (btn) { btn.disabled = false; btn.classList.remove('sending'); }
+          setStatus(kind, msg);
+        }
+
+        // [한글 파일 메일로 보내기] — 한글 문서(.hwpx)를 만들어 발송기로 보낸다.
+        function doSendMail() {
+          if (sending) return;
+          setErr('', null);
           var to = chosenRecipient();
-          if (!to) { if (ev) ev.preventDefault(); return; }
-          var mailBody = longBody ? MAIL_LONG_NOTICE : allBody;
-          var a = $('mailOpenBtn');
-          if (a) a.setAttribute('href', buildMailUrl(to, mailBody, subject));
-          var done = $('mailDone');
-          var savedNote = isHwpxSaved()
-            ? '한글 파일을 저장해 두었어요. 열린 메일 화면에서 파일 첨부만 눌러 주세요.'
-            : '한글 파일은 [한글 파일(.hwpx) 따로 저장]을 누른 뒤, 열린 메일 화면에서 첨부해 주세요.';
-          if (longBody) {
-            copyText(allBody, function (ok) {
-              var dn = $('mailDone');
-              if (!dn) return;
-              dn.hidden = false;
-              dn.textContent = ok
-                ? '보육일지 내용을 복사했어요. 열린 메일 화면에 붙여넣기 하거나, 저장한 한글 파일을 첨부해 주세요.'
-                : '내용을 복사하지 못했어요. [본문 복사]를 누르거나 저장한 한글 파일을 첨부해 주세요.';
-              if (!ok) showToast('내용을 복사하지 못했어요. 저장된 한글 파일을 첨부해 주세요.', 4200);
-            });
-            showToast('내용이 길어 복사해 두었어요 — 열린 메일 화면에 붙여넣어 주세요', 5200);
-          } else {
-            if (done) { done.hidden = false; done.textContent = '메일 화면을 열었어요. ' + savedNote; }
-            showToast('메일 화면을 열었어요', 3200);
-          }
-          // 기본 동작(진짜 링크 클릭)이 mailto 주소를 연다. preventDefault 하지 않는다.
-        }
-
-        // ② 한글 파일(.hwpx) 따로 저장 — 눌렀을 때만 파일을 받는다.
-        function doMailSaveFile() {
-          try {
-            var h = makeHwpx();
-            downloadBlob(h.blob, h.name);
-            markHwpxSaved(h.name);
-            showToast(h.name + ' 파일을 저장했어요. 내 파일 → 다운로드에서 찾을 수 있어요', 3800);
-          } catch (e) {
-            showToast('한글 문서를 만들지 못했어요. 잠시 뒤 다시 눌러 주세요.', 3800);
-          }
-        }
-
-        // 본문 복사 — 메일 화면이 안 열릴 때 붙여넣기용
-        function doMailCopyBody() {
-          copyText(allBody, function (ok) {
-            showToast(ok ? '보육일지 내용을 복사했어요. 메일 화면에 붙여넣어 주세요' : '복사가 막혔어요. 보낼 내용을 길게 눌러 직접 복사해 주세요', 3600);
-          });
-        }
-
-        // 폰 공유 창으로 한글 파일·제목·본문을 한 번에 넘긴다 (지원 기기만 버튼 표시).
-        // 공유가 막혀 있으면 파일을 자동으로 또 받지 않고, 이 시트 안에 안내를 띄운다.
-        function doShareMail() {
-          var to = chosenRecipient();
-          if (!to) return;
+          if (!to) { setStatus('', ''); return; }
+          var url = mailRelayEndpoint();
+          if (!url) { setStatus('info', MAIL_UNSET_MSG); return; }
           var h;
-          try { h = makeHwpx(); } catch (e) { showToast('한글 문서를 만들지 못했어요. 잠시 뒤 다시 눌러 주세요.', 3800); return; }
-          var fail = $('mailShareFail');
-          if (fail) { fail.hidden = true; fail.textContent = ''; }
-          if (typeof navigator.share !== 'function') { showShareFail('mail'); return; }
-          var payload = { title: subject, text: '받는 사람: ' + to + '\n\n' + allBody };
-          shareFileSequence(h, payload, function (status) {
-            if (status === 'ok') {
-              showToast('보내기 창을 열었어요. 메일 앱을 고르고, 본문 맨 위 주소를 받는 사람에 넣어 주세요', 4400);
-              return;
-            }
-            if (status === 'abort') return;
-            showShareFail('mail');
+          try { h = makeHwpx(); } catch (e) {
+            setStatus('err', '한글 파일을 만들지 못했어요. 잠시 뒤 다시 눌러 주세요.');
+            return;
+          }
+          var payload = {
+            to: to,
+            subject: mailSubjectText(),
+            body: buildMailBody(),
+            filename: h.name,
+            hwpxBase64: ''
+          };
+          sending = true;
+          var btn = $('mailSendBtn');
+          if (btn) { btn.disabled = true; btn.classList.add('sending'); }
+          setStatus('info', MAIL_SENDING_MSG);
+          blobToBase64(h.blob, function (b64) {
+            if (b64 == null) { finishSend('err', '한글 파일을 읽지 못했어요. 잠시 뒤 다시 눌러 주세요.'); return; }
+            payload.hwpxBase64 = b64;
+            fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify(payload)
+            }).then(function (res) {
+              return res.text();
+            }).then(function (txt) {
+              var out = null;
+              try { out = JSON.parse(txt); } catch (e) { out = null; }
+              if (out && out.ok === true) {
+                finishSend('ok', MAIL_DONE_MSG);
+                showToast('메일을 보냈어요!', 2400);
+              } else {
+                finishSend('err', MAIL_FAIL_MSG);
+              }
+            }, function () {
+              finishSend('err', MAIL_FAIL_MSG);
+            });
           });
         }
 
-        $('mailOpenBtn').addEventListener('click', doOpenMail);
-        $('mailSaveBtn').addEventListener('click', doMailSaveFile);
-        $('mailCopyBtn').addEventListener('click', doMailCopyBody);
-        $('mailShareBtn').addEventListener('click', doShareMail);
+        $('mailSendBtn').addEventListener('click', doSendMail);
 
         renderTeachers();
         paintSel();
@@ -2798,6 +2536,7 @@
           '<div class="menu-list">' +
             '<button type="button" class="menu-item" id="menuInstall"><span class="mi-ic">' + SVG_DOWNLOAD + '</span><span class="mi-t"><b>홈 화면에 설치</b><span>앱처럼 열리고 오프라인에서도 돼요</span></span></button>' +
             '<button type="button" class="menu-item" id="menuDocInfo"><span class="mi-ic">' + SVG_USER + '</span><span class="mi-t"><b>조 이름 · 당직 교사</b><span>한글 문서 맨 위에 들어가는 이름을 정해요</span></span></button>' +
+            '<button type="button" class="menu-item" id="menuHwpxSave"><span class="mi-ic">' + SVG_DOWNLOAD + '</span><span class="mi-t"><b>한글 문서(.hwpx) 저장</b><span>한글 문서 파일로 받아 두어요</span></span></button>' +
             '<button type="button" class="menu-item" id="menuBackup"><span class="mi-ic">' + SVG_SAVE + '</span><span class="mi-t"><b>백업 파일 저장</b><span>명단과 기록을 파일 하나로 보관해요</span></span></button>' +
             '<button type="button" class="menu-item" id="menuRestore"><span class="mi-ic">' + SVG_UPLOAD + '</span><span class="mi-t"><b>백업 파일 불러오기</b><span>저장해 둔 백업 파일로 되돌려요</span></span></button>' +
             '<button type="button" class="menu-item" id="menuReset"><span class="mi-ic danger">' + SVG_TRASH + '</span><span class="mi-t"><b>오늘 기록 초기화</b><span>작성한 기록만 지우고 조원 명단은 남겨요</span></span></button>' +
@@ -2811,6 +2550,7 @@
           '<p class="sheet-note">저장 요청 · 저장 + 인쇄는 피클(윤슬)과 함께 쓰는 분만 사용하는 기능이에요.<br>조원 이름과 기록은 이 기기에만 저장돼요. 서버로 보내지 않아요.</p>';
         $('menuInstall').addEventListener('click', function () { closeSheet(); promptInstall(); });
         $('menuDocInfo').addEventListener('click', function () { closeSheet(); openDocInfoSheet(); });
+        $('menuHwpxSave').addEventListener('click', function () { closeSheet(); doHwpxSave(); });
         $('menuBackup').addEventListener('click', function () { closeSheet(); downloadBackup(); });
         $('menuRestore').addEventListener('click', function () { closeSheet(); $('restoreFile').value = ''; $('restoreFile').click(); });
         $('menuReset').addEventListener('click', function () { closeSheet(); askReset(); });
@@ -2911,7 +2651,6 @@
     document.addEventListener('keydown', function (ev) {
       if (ev.key === 'Escape') {
         if (isSheetOpen()) closeSheet();
-        else if ($('shareGuide') && !$('shareGuide').hidden) hideShareGuide();
         else hideResetBar();
       }
     });
@@ -2920,11 +2659,8 @@
     $('resetCancel').addEventListener('click', hideResetBar);
     $('resetOk').addEventListener('click', doReset);
     $('formPreviewBtn').addEventListener('click', openFormPreview);
-    $('hwpxSaveBtn').addEventListener('click', doHwpxSave);
-    $('hwpxShareBtn').addEventListener('click', function () { doHwpxShare('bar'); });
     $('mailBtn').addEventListener('click', openMailSheet);
-    $('shareGuideClose').addEventListener('click', hideShareGuide);
-    $('shareGuideSave').addEventListener('click', function () { hideShareGuide(); doHwpxSave(); });
+    $('shareBtn').addEventListener('click', doSharePhone);
     $('installQuiet').addEventListener('click', promptInstall);
     $('restoreFile').addEventListener('change', onRestoreFile);
     window.addEventListener('resize', measureBar);
@@ -2946,7 +2682,6 @@
     // 뒤로가기로 닫을 때의 동작 — 가장 위에 열린 레이어부터 순서대로
     BackNav.register('sheet', closeSheet);
     BackNav.register('reset', hideResetBar);
-    BackNav.register('shareguide', hideShareGuide);
     BackNav.register('del', function () {
       var bar = document.querySelector('[data-confirm-del]:not([hidden])');
       if (bar) hideDeleteConfirm(bar.getAttribute('data-confirm-del'));
@@ -2954,7 +2689,8 @@
     $('menuBtn').innerHTML = SVG_DOTS;
     $('addBtn').innerHTML = SVG_PLUS + ' 조원 추가';
     $('formPreviewBtn').innerHTML = SVG_DOC + ' 양식 미리보기';
-    $('mailBtn').innerHTML = SVG_MAIL + '<span>메일로 보내기</span>';
+    $('mailBtn').innerHTML = SVG_MAIL + '<span>메일 보내기</span>';
+    $('shareBtn').innerHTML = SVG_SHARE + '<span class="cta-t"><b>휴대폰으로 공유하기</b><small>카톡·문자 등</small></span>';
     $('sheetClose').innerHTML = SVG_X;
     $('installQuiet').innerHTML = SVG_DOWNLOAD + ' 홈 화면에 설치';
     renderAll();
@@ -2973,15 +2709,10 @@
       makeHwpx: makeHwpx,
       buildFormTableHtml: buildFormTableHtml,
       doHwpxSave: doHwpxSave,
-      doHwpxShare: doHwpxShare,
-      shareMimes: SHARE_MIMES.slice(),
-      shareSupported: shareSupported,
-      isHwpxSaved: isHwpxSaved,
-      inAppName: inAppName,
+      doSharePhone: doSharePhone,
+      mailRelayEndpoint: mailRelayEndpoint,
       mailSubjectText: mailSubjectText,
       buildMailBody: buildMailBody,
-      buildMailUrl: buildMailUrl,
-      mailBodyLimit: MAILTO_MAX,
       mailStore: function () { return JSON.parse(JSON.stringify(mailStore)); },
       openMailSheet: openMailSheet,
       session: function () {
