@@ -1,7 +1,8 @@
-const CACHE = 'voice-care-log-v3.1';
+const CACHE = 'voice-care-log-v4.0';
 const ASSETS = [
   './',
   './index.html',
+  './hwpx.js',
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
