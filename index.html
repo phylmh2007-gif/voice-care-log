@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#F4F5F7">
 <meta name="description" content="이름 옆 마이크를 누르고 말한 뒤 중지하면 저장되는 당직 보육일지. 가입 없이 내 기기에만 저장되고 오프라인에서도 열립니다.">
-<meta name="app-version" content="4.3">
+<meta name="app-version" content="4.3.1">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -781,7 +781,8 @@
   var OLD_LEVEL = { '초등': 'elem', '중등': 'mid', '고등': 'high' };
   var DAYS = ['일', '월', '화', '수', '목', '금', '토'];
   var RESTART_DELAY = 180;
-  var STOP_FALLBACK = 900;
+  // 중지 버튼 뒤 마지막 final 결과가 안드로이드 크롬에서 최대 1.8초 늦게 도착할 수 있어 그만큼 기다린다.
+  var STOP_FALLBACK = 1800;
 
   var SVG_MIC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8.5 21h7"/></svg>';
   var SVG_STOP = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/></svg>';
@@ -1071,10 +1072,11 @@
     rec.interimResults = true;
     rec.maxAlternatives = 1;
     s.rec = rec;
-    rec.onstart = function () { if (s === activeSession) s.restarting = false; };
-    rec.onresult = function (ev) { handleSpeechResult(s, ev); };
-    rec.onerror = function (ev) { handleSpeechError(s, ev); };
-    rec.onend = function () { handleSpeechEnd(s); };
+    // 세션 신원 가드: 이전 세션의 늦은 이벤트가 새 세션을 끄거나 덮어쓰지 못하게 한다.
+    rec.onstart = function () { if (s.rec !== rec) return; if (s === activeSession) s.restarting = false; };
+    rec.onresult = function (ev) { if (s.rec !== rec) return; handleSpeechResult(s, ev); };
+    rec.onerror = function (ev) { if (s.rec !== rec) return; handleSpeechError(s, ev); };
+    rec.onend = function () { if (s.rec !== rec) return; handleSpeechEnd(s); };
     try {
       rec.start();
       s.restarting = false;
@@ -1124,6 +1126,7 @@
   var FATAL_ERRORS = {
     'not-allowed': '마이크 권한이 꺼져 있어요. 주소창 옆의 마이크 권한을 허용해 주세요.',
     'service-not-allowed': '마이크 권한이 꺼져 있어요. 브라우저 설정에서 마이크를 허용해 주세요.',
+    'network': '음성 인식에 인터넷 연결이 필요해요. 연결을 확인한 뒤 마이크를 다시 눌러 주세요.',
     'audio-capture': '마이크를 찾을 수 없어요. 다른 앱이 쓰고 있지 않은지 확인해 주세요.',
     'language-not-supported': '이 기기는 한국어 받아쓰기를 지원하지 않아요.'
   };
@@ -1131,7 +1134,8 @@
   function handleSpeechError(s, ev) {
     if (s !== activeSession || s.finalized) return;
     var err = (ev && ev.error) ? String(ev.error) : '';
-    if (err === 'aborted') return;
+    // 무음·취소는 녹음을 끄지 않는다(onend 뒤 자동 재시작).
+    if (err === 'no-speech' || err === 'aborted') return;
     if (FATAL_ERRORS[err]) { failSession(s, FATAL_ERRORS[err]); return; }
     s.errorCount += 1;
     if (s.errorCount >= 3) {
