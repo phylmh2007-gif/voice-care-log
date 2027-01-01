@@ -1154,6 +1154,8 @@
     if (s.pendingInterim) raw = appendUniqueTranscript(raw, s.pendingInterim);
     if (s.interim) raw = appendUniqueTranscript(raw, s.interim);
     if (s.atEnd) return raw;
+    // 아직 아무 말도 들어오지 않았으면 선택해 둔 글이 그대로 남아 있게 한다(말이 들어오면 그때 대체).
+    if (!raw) return s.before + (s.sel || '') + s.after;
     return joinInsertText(s.before, raw, s.after);
   }
 
@@ -1179,6 +1181,7 @@
     var atEnd = (caret.start === base.length && caret.end === base.length);
     var s = {
       key: key, baseText: base, before: atEnd ? base : base.slice(0, caret.start), after: atEnd ? '' : base.slice(caret.end),
+      sel: atEnd ? '' : base.slice(caret.start, caret.end),
       acc: atEnd ? base : '', atEnd: atEnd, midInsert: !atEnd,
       insertAt: caret.start, insertEnd: caret.end,
       text: base, pendingInterim: '', interim: '',
