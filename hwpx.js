@@ -1,5 +1,5 @@
 /*!
- * 말로 보육일지 — 한글 문서(.hwpx) 만들기 v4.0
+ * 말로 보육일지 — 한글 문서(.hwpx) 만들기 v4.3.2 (표 15칸 너비 고정·원본 양식 일치)
  * 서버·인터넷 없이 이 브라우저 안에서 바로 표준 한글 문서(.hwpx) 파일을 만듭니다.
  * 표 구성은 보육일지 양식(제목·아동현황·주요업무내용·인수인계내용·건의사항·아동별 인수인계)을 그대로 따릅니다.
  */
@@ -17,10 +17,13 @@
 
   var DAYS = ['일', '월', '화', '수', '목', '금', '토'];
 
-  /* 표 15칸의 너비(한글 단위) — 양식과 같은 비율 */
-  var COLS = [3629, 5893, 4295, 4295, 4295, 4295, 2148, 2148, 2012, 2012, 2149, 2148, 4297, 6474, 2922];
+  /* 표 15칸의 너비(한글 단위) — 원본 보육일지 양식의 표 칸(그리드) 너비 그대로.
+     합계 53012 = <hp:tbl><hp:sz width>. 병합 칸(제목 날짜·계·휴가·입원 등)은 이 값들의 합으로 계산된다. */
+  var COLS = [3629, 5893, 4295, 4295, 4295, 4295, 1075, 3221, 2149, 1875, 3496, 801, 4297, 6474, 2922];
 
   var DUTY_DEFAULT = '- 숙사 내 아동관리 및 생활지도';
+  /* 표 전체 너비 = 15칸 합계. 본문 폭(59528 − 좌우 여백 2835×2 = 53858) 안에 들어간다. */
+  var tblW = 53012;
 
   function escXml(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -43,9 +46,12 @@
     return out;
   }
 
+  // col부터 cs칸을 합친 너비. cs를 빼고 부르면 1칸(colSpan=1)으로 본다.
+  // (v4.3.1까지 cs 없이 부르는 바람에 colSpan=1 칸의 너비가 전부 0이 되어 한컴 한글에서 칸이 무너졌다.)
   function spanw(col, cs) {
+    var n = (cs == null) ? 1 : cs;
     var w = 0;
-    for (var i = col; i < col + cs; i++) w += COLS[i];
+    for (var i = col; i < col + n; i++) w += COLS[i];
     return w;
   }
 
@@ -126,7 +132,7 @@
     r.push(tc(6, 2, 2, 1, spanw(6, 2), hHead, 18, 'CENTER', para('계', 13, 5, ctx)));
     r.push(tc(8, 2, 2, 1, spanw(8, 2), hHead, 21, 'CENTER', para('휴가', 13, 5, ctx)));
     r.push(tc(10, 2, 2, 1, spanw(10, 2), hHead, 3, 'CENTER', para('입원', 13, 5, ctx)));
-    r.push(tc(12, 2, 1, 1, spanw(12), hHead, 3, 'CENTER', para('가출', 13, 5, ctx)));
+    r.push(tc(12, 2, 1, 1, spanw(12), hHead, 5, 'CENTER', para('가출', 13, 5, ctx)));
     r.push(tc(13, 2, 1, 1, spanw(13), hHead, 3, 'CENTER', para('기타', 13, 5, ctx)));
     r.push(tc(14, 2, 1, 1, spanw(14), hHead, 4, 'CENTER', para('현원', 13, 5, ctx)));
     rows.push('<hp:tr>' + r.join('') + '</hp:tr>');
@@ -180,8 +186,9 @@
     }
 
     var rowCnt = 8 + (members.length || 1);
+    var tblH = h0 + h1 + hHead + hCount + hDuty + hHand + hSug + hSub + hRow * (members.length || 1);
     var tbl = '<hp:tbl id="1456474706" zOrder="0" numberingType="TABLE" textWrap="TOP_AND_BOTTOM" textFlow="BOTH_SIDES" lock="0" dropcapstyle="None" pageBreak="CELL" repeatHeader="1" rowCnt="' + rowCnt + '" colCnt="15" cellSpacing="0" borderFillIDRef="24" noAdjust="1">' +
-      '<hp:sz width="53012" widthRelTo="ABSOLUTE" height="45000" heightRelTo="ABSOLUTE" protect="0"/>' +
+      '<hp:sz width="' + tblW + '" widthRelTo="ABSOLUTE" height="' + tblH + '" heightRelTo="ABSOLUTE" protect="0"/>' +
       '<hp:pos treatAsChar="0" affectLSpacing="0" flowWithText="1" allowOverlap="0" holdAnchorAndSO="0" vertRelTo="PARA" horzRelTo="PARA" vertAlign="TOP" horzAlign="LEFT" vertOffset="0" horzOffset="0"/>' +
       '<hp:outMargin left="283" right="283" top="283" bottom="283"/>' +
       '<hp:inMargin left="510" right="510" top="141" bottom="141"/>' + rows.join('') + '</hp:tbl>';
@@ -277,7 +284,8 @@
   }
 
   global.CarelogHwpx = {
-    version: '4.0',
+    version: '4.1',
+    COLS: COLS,
     build: build,
     buildSection: buildSection,
     escXml: escXml,

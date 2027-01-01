@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#F4F5F7">
 <meta name="description" content="이름 옆 마이크를 누르고 말한 뒤 중지하면 저장되는 당직 보육일지. 가입 없이 내 기기에만 저장되고 오프라인에서도 열립니다.">
-<meta name="app-version" content="4.3.1">
+<meta name="app-version" content="4.3.2">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -1025,14 +1025,136 @@
     return base.replace(/\s+$/, '') + ' ' + t;
   }
 
+  /* ══════════ 말 받아쓰기 — 문장 끝 마침표 보정 (v4.3.2) ══════════ */
+  // 안드로이드 크롬 받아쓰기는 마침표를 거의 넣지 않는다. 단어·어미·사실은 그대로 두고,
+  // 확실한 문장 끝(줄 끝의 종결 어미, 줄 가운데의 분명한 종결형 뒤 공백)에만 마침표(.)를 붙인다.
+  var PERIOD_ALREADY_END = /[.!?…,;:)\]}>"'’”」』）】~·]$/;
+  // 이런 낱말로 끝나면 종결 어미로 보지 않는다(명사·날짜 등 오탐 방지).
+  var PERIOD_NOUN_ENDS = [
+    '다음', '마음', '처음', '모음', '조음', '자음', '단음', '장음', '연음', '소음', '고음', '저음', '중음', '반음', '요음', '음',
+    '울음', '웃음', '걸음', '물음', '들음',
+    '포함', '함', '담임', '모임', '전임', '현임', '겸임', '책임', '사임', '취임', '해임', '단임', '연임', '재임', '부임', '위임', '임',
+    '필요', '중요', '주요', '소요', '불요', '바다', '봄', '첫봄', '늦봄', '옴', '남', '강남', '감', '씀',
+    '불안감', '책임감', '소속감', '성취감', '만족감', '자존감', '친밀감', '소외감', '위기감', '긴장감', '압박감', '피로감', '공허감',
+    '기대감', '속도감', '자괴감', '열등감', '우월감', '패배감', '상실감', '안도감', '해방감', '편안감', '유대감', '동질감', '거부감',
+    '공감', '동감', '호감', '반감', '악감', '이질감'
+  ];
+  // 줄 끝에서만 쓰는 약한 종결 어미(앞에 말줄기가 한 글자 이상 있어야 한다).
+  var PERIOD_LINE_SOFT = ['다', '요', '함', '음', '임', '됨', '씀', '봄', '옴', '남', '감'];
+  // 어디서든 확실한 종결형.
+  var PERIOD_LINE_STRONG = ['습니다', 'ㅂ니다', '니다', '세요', '네요', '군요', '래요', '어요', '아요', '여요', '해요', '죠',
+    '했음', '였음', '있음', '없음', '같음', '보임', '했어요', '됐어요', '있어요', '없어요', '같아요', '보여요'];
+  // 줄 가운데(공백 앞)에서만 쓰는 확실한 종결형 — '~음/함/임' 같은 약한 어미는 넣지 않는다.
+  var PERIOD_MID_STRONG = ['습니다', 'ㅂ니다', '니다', '했다', '였다', '한다', '있다', '없다', '된다', '됐다',
+    '였음', '했음', '있음', '없음', '같음', '보임', '됐어요', '했어요', '있어요', '없어요', '같아요', '보여요',
+    '해요', '어요', '아요', '여요', '네요', '군요', '래요', '죠', '세요'];
+
+  function periodEndsWith(s, list) {
+    for (var i = 0; i < list.length; i++) {
+      var x = list[i];
+      if (s.length >= x.length && s.slice(s.length - x.length) === x) return true;
+    }
+    return false;
+  }
+  function periodNounBlocked(token) {
+    for (var i = 0; i < PERIOD_NOUN_ENDS.length; i++) if (token === PERIOD_NOUN_ENDS[i]) return true;
+    return false;
+  }
+  function tokenNeedsPeriodAtEnd(token) {
+    if (!/^[가-힣]+$/.test(token)) return false;
+    if (token.length < 2) return false;
+    if (periodNounBlocked(token)) return false;
+    if (periodEndsWith(token, PERIOD_LINE_STRONG)) return true;
+    for (var i = 0; i < PERIOD_LINE_SOFT.length; i++) {
+      var suf = PERIOD_LINE_SOFT[i];
+      if (token.length > suf.length && token.slice(token.length - suf.length) === suf) return true;
+    }
+    return false;
+  }
+  function tokenNeedsPeriodMid(token) {
+    if (!/^[가-힣]+$/.test(token)) return false;
+    if (token.length < 2) return false;
+    if (periodNounBlocked(token)) return false;
+    return periodEndsWith(token, PERIOD_MID_STRONG);
+  }
+  // 한 줄에서: 줄 끝의 종결 어미와, 줄 가운데의 분명한 종결형 뒤에만 '.'를 더한다(다른 글자는 그대로).
+  function fixLinePeriod(line) {
+    var m = /^(\s*)([\s\S]*?)(\s*)$/.exec(line);
+    if (!m) return line;
+    var lead = m[1], body = m[2], trail = m[3];
+    if (!body) return line;
+    if (PERIOD_ALREADY_END.test(body)) return line;
+    var toks = [], re = /\S+/g, mm;
+    while ((mm = re.exec(body))) toks.push({ s: mm.index, e: mm.index + mm[0].length, t: mm[0] });
+    var out = '', last = 0;
+    for (var i = 0; i < toks.length; i++) {
+      var tk = toks[i];
+      var isLast = (i === toks.length - 1);
+      if (!isLast && tokenNeedsPeriodMid(tk.t)) { out += body.slice(last, tk.e) + '.'; last = tk.e; }
+      else if (isLast && tokenNeedsPeriodAtEnd(tk.t)) { out += body.slice(last, tk.e) + '.'; last = tk.e; }
+    }
+    if (!out) return line;
+    return lead + out + body.slice(last) + trail;
+  }
+  function fixSentencePeriods(text) {
+    var src = String(text == null ? '' : text);
+    if (!src) return src;
+    var parts = src.split(/(\r\n|\n|\r)/);
+    for (var i = 0; i < parts.length; i += 2) parts[i] = fixLinePeriod(parts[i]);
+    return parts.join('');
+  }
+
+  /* ══════════ 커서 위치 기억 (v4.3.2 — 커서 자리부터 이어 녹음) ══════════ */
+  // 마이크 버튼을 누르면 텍스트 칸이 blur되며 커서 위치가 바뀔 수 있어, 마지막 커서 위치를 따로 기억해 둔다.
+  var caretMap = {};
+  function clearCarets() { caretMap = {}; }
+  function forgetCaret(key) { try { delete caretMap[key]; } catch (e) { caretMap = {}; } }
+  function rememberCaret(t) {
+    if (!t || !t.matches || !t.matches('textarea[data-note]')) return;
+    if (t.readOnly) return;
+    var key = t.getAttribute('data-note');
+    try {
+      if (typeof t.selectionStart === 'number' && typeof t.selectionEnd === 'number') {
+        caretMap[key] = { start: t.selectionStart, end: t.selectionEnd };
+      }
+    } catch (e) {}
+  }
+  // 저장해 둔 커서(없으면 맨 끝). 길이가 바뀐 글에 맞게 범위를 다듬는다.
+  function caretFor(key, len) {
+    var c = caretMap[key];
+    if (!c || typeof c.start !== 'number' || typeof c.end !== 'number') return { start: len, end: len };
+    var a = Math.floor(c.start), b = Math.floor(c.end);
+    if (isNaN(a) || isNaN(b)) return { start: len, end: len };
+    a = Math.max(0, Math.min(len, a));
+    b = Math.max(0, Math.min(len, b));
+    if (a > b) { var tmp = a; a = b; b = tmp; }
+    return { start: a, end: b };
+  }
+  // before + 새 발화 + after 를 이을 때 앞뒤 띄어쓰기를 한 번만, 자연스럽게.
+  function joinInsertText(before, spoken, after) {
+    var b = String(before == null ? '' : before);
+    var a = String(after == null ? '' : after);
+    var mid = String(spoken == null ? '' : spoken);
+    if (!mid) return b + a;
+    if (/\s$/.test(b)) mid = mid.replace(/^\s+/, '');
+    if (!mid) return b + a;
+    if (/\s$/.test(mid)) a = a.replace(/^\s+/, '');
+    var pre = '';
+    var post = '';
+    if (b && !/\s$/.test(b) && !/^[\s.,!?…)\]}"'’”~:;·]/.test(mid)) pre = ' ';
+    if (a && !/^[\s.,!?…)\]}"'’”~:;·]/.test(a) && !/\s$/.test(mid)) post = ' ';
+    return b + pre + mid + post + a;
+  }
+
   /* ══════════ 말 받아쓰기 — 세션 ══════════ */
   var activeSession = null;
 
   function draftOf(s) {
-    var t = s.text || '';
-    if (s.pendingInterim) t = appendUniqueTranscript(t, s.pendingInterim);
-    if (s.interim) t = appendUniqueTranscript(t, s.interim);
-    return t;
+    var raw = s.acc || '';
+    if (s.pendingInterim) raw = appendUniqueTranscript(raw, s.pendingInterim);
+    if (s.interim) raw = appendUniqueTranscript(raw, s.interim);
+    if (s.atEnd) return raw;
+    return joinInsertText(s.before, raw, s.after);
   }
 
   function onMicClick(key) {
@@ -1053,8 +1175,13 @@
       return;
     }
     var base = getNote(key);
+    var caret = caretFor(key, base.length);
+    var atEnd = (caret.start === base.length && caret.end === base.length);
     var s = {
-      key: key, baseText: base, text: base, pendingInterim: '', interim: '',
+      key: key, baseText: base, before: atEnd ? base : base.slice(0, caret.start), after: atEnd ? '' : base.slice(caret.end),
+      acc: atEnd ? base : '', atEnd: atEnd, midInsert: !atEnd,
+      insertAt: caret.start, insertEnd: caret.end,
+      text: base, pendingInterim: '', interim: '',
       userStopped: false, restarting: false, errorCount: 0, finalized: false,
       rec: null, timer: null, stopTimer: null, cb: null, toastMsg: '', silent: false
     };
@@ -1095,11 +1222,11 @@
       if (pi && (tc.indexOf(pi) === 0 || pi.indexOf(tc) === 0)) {
         s.pendingInterim = '';
       } else if (pi) {
-        s.text = appendUniqueTranscript(s.text, s.pendingInterim);
+        s.acc = appendUniqueTranscript(s.acc, s.pendingInterim);
         s.pendingInterim = '';
       }
     }
-    s.text = appendUniqueTranscript(s.text, text);
+    s.acc = appendUniqueTranscript(s.acc, text);
     s.interim = '';
     s.errorCount = 0;
   }
@@ -1176,8 +1303,12 @@
     if (s.timer) { clearTimeout(s.timer); s.timer = null; }
     if (s.stopTimer) { clearTimeout(s.stopTimer); s.stopTimer = null; }
     var key = s.key;
-    var text = draftOf(s).replace(/^\s+|\s+$/g, '');
-    s.text = text; s.interim = ''; s.pendingInterim = '';
+    var raw = draftOf(s).replace(/^\s+|\s+$/g, '');
+    var baseTrim = String(s.baseText || '').replace(/^\s+|\s+$/g, '');
+    // 이번 녹음으로 글이 바뀐 경우에만, 저장할 때 한 번 문장 끝 마침표를 보정한다.
+    var text = (raw !== baseTrim) ? fixSentencePeriods(raw) : raw;
+    s.text = text; s.acc = text; s.interim = ''; s.pendingInterim = '';
+    forgetCaret(key);
     if (activeSession === s) activeSession = null;
     var valid = true;
     if (key.indexOf('kid:') === 0) {
@@ -1268,6 +1399,7 @@
 
   function renderCommon() {
     var host = $('commonList');
+    clearCarets();
     host.innerHTML = '';
     var defs = [
       ['handover', '인수인계 추가 내용', '여기를 눌러 직접 쓰거나 마이크를 누르세요'],
@@ -1291,6 +1423,7 @@
 
   function renderKids() {
     var host = $('kidList');
+    clearCarets();
     host.innerHTML = '';
     if (!state.members.length) {
       var empty = document.createElement('div');
@@ -1358,7 +1491,12 @@
     if (mic) { mic.classList.add('rec'); mic.innerHTML = SVG_STOP + '<span>중지</span>'; mic.setAttribute('aria-pressed', 'true'); }
     var badge = card.querySelector('[data-badge]');
     if (badge) { badge.textContent = '듣는 중…'; badge.classList.add('rec'); badge.hidden = false; }
-    var line = card.querySelector('[data-rec]'); if (line) line.hidden = false;
+    var line = card.querySelector('[data-rec]');
+    if (line) {
+      line.hidden = false;
+      var rt = line.querySelector('.rec-text');
+      if (rt) rt.textContent = s.midInsert ? '커서 위치에 녹음 중…' : '듣는 중…';
+    }
     var ta = card.querySelector('[data-note]');
     if (ta) { ta.readOnly = true; ta.classList.add('listening'); ta.value = draftOf(s); autosize(ta); }
   }
@@ -2633,6 +2771,18 @@
       }
     });
 
+    // 커서 위치 기억 — 마이크를 누르며 칸이 blur돼도 마지막 커서 자리를 잃지 않게.
+    ['click', 'keyup', 'mouseup', 'touchend', 'select', 'input', 'focus', 'focusout', 'blur'].forEach(function (evName) {
+      document.addEventListener(evName, function (ev) {
+        var t = ev.target;
+        if (t && t.matches && t.matches('textarea[data-note]')) rememberCaret(t);
+      }, true);
+    });
+    document.addEventListener('selectionchange', function () {
+      var a = document.activeElement;
+      if (a && a.matches && a.matches('textarea[data-note]')) rememberCaret(a);
+    });
+
     document.addEventListener('input', function (ev) {
       var t = ev.target;
       if (!t || !t.matches || !t.matches('textarea[data-note]')) return;
@@ -2709,6 +2859,9 @@
       exportLabel: exportLabel,
       state: function () { return JSON.parse(JSON.stringify(state)); },
       docData: docData,
+      fixSentencePeriods: fixSentencePeriods,
+      joinInsertText: joinInsertText,
+      caret: function (key) { return caretMap[key] ? { start: caretMap[key].start, end: caretMap[key].end } : null; },
       hwpxFileName: hwpxFileName,
       makeHwpx: makeHwpx,
       buildFormTableHtml: buildFormTableHtml,
@@ -2722,7 +2875,9 @@
       session: function () {
         if (!activeSession) return null;
         var s = activeSession;
-        return { key: s.key, userStopped: s.userStopped, text: s.text, interim: s.interim, pendingInterim: s.pendingInterim, errorCount: s.errorCount };
+        return { key: s.key, userStopped: s.userStopped, text: draftOf(s), interim: s.interim, pendingInterim: s.pendingInterim,
+          errorCount: s.errorCount, atEnd: s.atEnd, midInsert: s.midInsert, insertAt: s.insertAt, insertEnd: s.insertEnd,
+          before: s.before, after: s.after, acc: s.acc };
       }
     };
   }
