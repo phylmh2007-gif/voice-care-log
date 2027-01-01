@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#F4F5F7">
 <meta name="description" content="이름 옆 마이크를 누르고 말한 뒤 중지하면 저장되는 당직 보육일지. 가입 없이 내 기기에만 저장되고 오프라인에서도 열립니다.">
-<meta name="app-version" content="4.3.3">
+<meta name="app-version" content="4.3.4">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -165,6 +165,17 @@
   .kid-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; }
   .kid-name { font-size: 16px; font-weight: 800; letter-spacing: -0.01em; overflow-wrap: anywhere; }
   .common-title { font-size: 15px; font-weight: 800; letter-spacing: -0.01em; }
+  .default-chip {
+    height: 32px; padding: 0 10px; flex: none;
+    border-radius: 999px;
+    border: 1px dashed var(--line2);
+    background: #fff; color: var(--sub);
+    font-size: 12px; font-weight: 800; letter-spacing: -0.01em;
+    white-space: nowrap;
+    touch-action: manipulation;
+  }
+  .default-chip.set { border: 1px solid var(--accent-line); background: var(--accent-soft); color: var(--accent-ink); }
+  .default-chip:active { transform: scale(.97); }
   .kid-badge {
     font-size: 11px; font-weight: 700;
     padding: 2px 8px; border-radius: 999px;
@@ -487,6 +498,15 @@
   .form-table .fp-body.tall { height: 52px; }
   .form-table .fp-keep-note { color: #8B95A5; font-size: 10px; font-weight: 500; line-height: 1.35; margin-bottom: 2px; white-space: normal; }
   .form-table .fp-empty-note { display: block; color: #8B95A5; font-size: 12px; line-height: 1.45; letter-spacing: -0.01em; }
+  .form-table .fp-default-btn {
+    margin-top: 6px; height: 30px; padding: 0 10px;
+    border-radius: 8px; border: 1px solid var(--accent-line);
+    background: var(--accent-soft); color: var(--accent-ink);
+    font-size: 11px; font-weight: 800; white-space: nowrap;
+    display: inline-flex; align-items: center;
+    touch-action: manipulation;
+  }
+  .form-table .fp-default-btn:active { transform: scale(.97); }
   .form-table .fp-sub { background: #F8FAFC; font-weight: 800; text-align: left; padding: 4px 6px; font-size: 10.5px; }
   .form-table .fp-name { text-align: center; font-weight: 700; font-size: 10.5px; padding: 4px 2px; }
   .fp-actions { display: flex; gap: 10px; margin-top: 14px; }
@@ -515,6 +535,25 @@
   }
   .doc-meta input::placeholder { color: var(--faint); font-weight: 500; }
   .doc-meta input:focus { outline: none; border-color: #93C5FD; background: #fff; box-shadow: var(--focus); }
+  .default-field { margin: 12px 0 0; }
+  .default-field label { display: block; font-size: 12px; font-weight: 700; color: var(--sub); margin-bottom: 6px; }
+  .default-field label .opt { font-weight: 600; color: var(--faint); }
+  .default-area {
+    width: 100%; min-height: 104px;
+    border: 1px solid var(--line2);
+    border-radius: 11px;
+    padding: 10px 11px;
+    font: inherit; font-size: 15px; line-height: 1.5; font-weight: 600; color: var(--ink);
+    background: #F9FAFB;
+    resize: vertical;
+    display: block;
+    word-break: keep-all;
+  }
+  .default-area.small { min-height: 54px; }
+  .default-area::placeholder { color: var(--faint); font-weight: 500; }
+  .default-area:focus { outline: none; border-color: #93C5FD; background: #fff; box-shadow: var(--focus); }
+  .default-guide { margin: 6px 2px 0; font-size: 12px; line-height: 1.55; color: var(--sub); }
+  .default-guide b { color: var(--ink2); font-weight: 700; }
   .sheet-grip { width: 40px; height: 4px; border-radius: 99px; background: #D1D5DB; margin: 2px auto 10px; }
   .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
   .sheet-head h2 { margin: 0; font-size: 17px; font-weight: 800; letter-spacing: -0.01em; }
@@ -770,7 +809,7 @@
     <div id="kidList" class="card-stack"></div>
     <p class="hint">이름과 기록은 이 기기에만 저장돼요 · 입소·퇴소 때 조원을 추가·삭제하세요</p>
     <button type="button" class="quiet-link" id="installQuiet">홈 화면에 설치</button>
-    <p class="app-version" id="appVersion" aria-label="앱 버전">v4.3.3</p>
+    <p class="app-version" id="appVersion" aria-label="앱 버전">v4.3.4</p>
   </main>
 
   <div class="reset-bar" id="resetBar" role="alertdialog" aria-label="초기화 확인" hidden>
@@ -790,7 +829,7 @@
   </nav>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <button type="button" class="update-pill" id="updatePill" aria-live="polite" hidden>새 버전(v4.3.3)이 준비됐어요 · 눌러서 적용</button>
+  <button type="button" class="update-pill" id="updatePill" aria-live="polite" hidden>새 버전(v4.3.4)이 준비됐어요 · 눌러서 적용</button>
 
   <div class="sheet-backdrop" id="backdrop" hidden>
     <section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" tabindex="-1">
@@ -846,7 +885,7 @@
   var TAG_SAVE = '[요청: 보육일지 한글 문서 저장 (희웅업무/보육일지)]';
   var TAG_PRINT = '[요청: 보육일지 한글 문서 저장 → 맞춤법·윤문 → 미리보기 확인 후 프린터 출력 (희웅업무/보육일지)]';
   var PRINT_GUIDE = '저장·인쇄 시 윤슬이 맞춤법과 문장을 다듬어 미리보기를 먼저 보여 드린 뒤 출력합니다.';
-  var RULE_LINE = '작성 원칙: 입력된 사실만 기반(지어내기 금지), 맞춤법·띄어쓰기 교정, 반복되는 \'아동/교사\' 주어를 줄여 문맥이 자연스럽게 윤문, 인쇄 전 미리보기 확인 필수. 인수인계내용: 기존 양식 원문 유지(새 입력이 있으면 원문 아래 추가, 없으면 원문 그대로), 건의사항: 입력 없으면 비움.';
+  var RULE_LINE = '작성 원칙: 입력된 사실만 기반(지어내기 금지), 맞춤법·띄어쓰기 교정, 반복되는 \'아동/교사\' 주어를 줄여 문맥이 자연스럽게 윤문, 인쇄 전 미리보기 확인 필수. 인수인계내용: 아래 글 그대로(기본 인수인계 문구 아래에 오늘 추가 내용이 붙은 최종본), 건의사항: 입력 없으면 비움.';
   var FORM_TITLE = '조원 보육일지';
   var FORM_TEACHER = '당직교사';
   var FORM_DUTY = '- 숙사 내 아동관리 및 생활지도';
@@ -869,8 +908,8 @@
   function dateLongText(s) { var p = parseYMD(s); return p.y + '년 ' + p.m + '월 ' + p.d + '일 (' + weekdayOf(s) + ')'; }
 
   /* ══════════ 상태 · 저장소 ══════════ */
-  // meta: 한글 문서 맨 위에 들어가는 조 이름·당직 교사 (이 기기에만 저장, 백업 파일에도 포함)
-  var state = { members: [], records: {}, date: todayYMD(), meta: { team: 'A조', teacher: '' } };
+  // meta: 한글 문서 맨 위에 들어가는 조 이름·당직 교사·기본 문구 (이 기기에만 저장, 백업 파일에도 포함)
+  var state = { members: [], records: {}, date: todayYMD(), meta: { team: 'A조', teacher: '', handoverDefault: '', dutyDefault: '' } };
   var idSeq = 0;
   var saveWarned = false;
 
@@ -878,6 +917,24 @@
   function docTitleText() {
     var t = cleanMeta(state.meta && state.meta.team) || 'A조';
     return /보육일지$/.test(t) ? t : t + ' 보육일지';
+  }
+  // 기본 문구(여러 줄 가능): 앞뒤 공백만 정리하고 줄바꿈은 그대로 둔다.
+  function cleanDefaultText(s) {
+    return String(s == null ? '' : s).replace(/\r\n?/g, '\n').replace(/^\s+|\s+$/g, '').slice(0, 4000);
+  }
+  // 최종 인수인계내용 = 기본 인수인계 문구 + (있으면) 오늘 추가 내용.
+  // 양식 미리보기·한글 문서(.hwpx)·복사글·메일 본문이 모두 이 값을 쓴다.
+  function combinedHandover() {
+    var r = recOf(state.date, false);
+    var today = ((r && r.handover) || '').replace(/^\s+|\s+$/g, '');
+    var base = cleanDefaultText(state.meta && state.meta.handoverDefault);
+    if (base && today) return base + '\n' + today;
+    return base || today;
+  }
+  // 최종 주요업무내용: 기기에서 정한 기본 주요업무내용이 있으면 그것, 없으면 FORM_DUTY.
+  function dutyNow() {
+    var d = cleanDefaultText(state.meta && state.meta.dutyDefault);
+    return d || FORM_DUTY;
   }
 
   function newId() {
@@ -910,11 +967,13 @@
   }
 
   function parseLoaded(obj) {
-    var out = { members: [], records: {}, meta: { team: 'A조', teacher: '' } };
+    var out = { members: [], records: {}, meta: { team: 'A조', teacher: '', handoverDefault: '', dutyDefault: '' } };
     if (!obj || typeof obj !== 'object') return out;
     if (obj.meta && typeof obj.meta === 'object') {
       if (typeof obj.meta.team === 'string' && cleanMeta(obj.meta.team)) out.meta.team = cleanMeta(obj.meta.team);
       if (typeof obj.meta.teacher === 'string') out.meta.teacher = cleanMeta(obj.meta.teacher);
+      if (typeof obj.meta.handoverDefault === 'string') out.meta.handoverDefault = cleanDefaultText(obj.meta.handoverDefault);
+      if (typeof obj.meta.dutyDefault === 'string') out.meta.dutyDefault = cleanDefaultText(obj.meta.dutyDefault);
     }
     if (Array.isArray(obj.members)) {
       var seen = {};
@@ -1507,7 +1566,7 @@
     btn.setAttribute('aria-label', m.name + ' 구분·학년 바꾸기 (지금: ' + (m.level ? text : '없음') + ')');
   }
 
-  function commonCardHtml(key, title, placeholder) {
+  function commonCardHtml(key, title, placeholder, extraHtml) {
     return '' +
       '<div class="kid-row">' +
         '<div class="kid-meta">' +
@@ -1515,10 +1574,17 @@
           '<span class="kid-badge rec" data-badge="' + key + '" hidden>듣는 중…</span>' +
         '</div>' +
         '<span class="spacer"></span>' +
+        (extraHtml || '') +
         '<button type="button" class="mic-btn" data-mic="' + key + '">' + SVG_MIC + '<span>마이크</span></button>' +
       '</div>' +
       '<textarea class="note-input" data-note="' + key + '" rows="2" placeholder="' + esc(placeholder) + '"></textarea>' +
       '<div class="rec-line" data-rec="' + key + '" hidden><span class="rec-dot"></span><span class="rec-text">듣는 중…</span><span class="rec-save">중지 누를 때 저장</span></div>';
+  }
+
+  function syncDefaultChip() {
+    var on = !!cleanDefaultText(state.meta && state.meta.handoverDefault);
+    var chips = document.querySelectorAll('.default-chip');
+    for (var i = 0; i < chips.length; i++) chips[i].classList.toggle('set', on);
   }
 
   function renderCommon() {
@@ -1526,14 +1592,14 @@
     clearCarets();
     host.innerHTML = '';
     var defs = [
-      ['handover', '인수인계 추가 내용', '여기를 눌러 직접 쓰거나 마이크를 누르세요'],
-      ['suggestion', '건의사항', '여기를 눌러 직접 쓰거나 마이크를 누르세요']
+      ['handover', '인수인계 추가 내용', '여기를 눌러 직접 쓰거나 마이크를 누르세요', '<button type="button" class="default-chip" data-open-default="handover" aria-label="기본 인수인계 문구 설정">기본 문구</button>'],
+      ['suggestion', '건의사항', '여기를 눌러 직접 쓰거나 마이크를 누르세요', '']
     ];
     defs.forEach(function (def) {
       var card = document.createElement('section');
       card.className = 'common-card';
       card.dataset.card = def[0];
-      card.innerHTML = commonCardHtml(def[0], def[1], def[2]);
+      card.innerHTML = commonCardHtml(def[0], def[1], def[2], def[3]);
       var ta = card.querySelector('[data-note]');
       ta.value = getNote(def[0]);
       ta.setAttribute('aria-label', def[1]);
@@ -1543,6 +1609,7 @@
       host.appendChild(card);
       autosize(ta);
     });
+    syncDefaultChip();
   }
 
   function renderKids() {
@@ -1971,14 +2038,14 @@
   /* ══════════ 내보내기 · 클립보드 ══════════ */
   function buildExportText(includeEmpty, kind) {
     var r = recOf(state.date, false) || { handover: '', suggestion: '', kids: {} };
-    var handover = (r.handover || '').replace(/^\s+|\s+$/g, '');
+    var handover = combinedHandover();
     var suggestion = (r.suggestion || '').replace(/^\s+|\s+$/g, '');
     var lines = [];
     lines.push(kind === 'print' ? TAG_PRINT : TAG_SAVE);
     lines.push(RULE_LINE);
     lines.push('[말로 보육일지] ' + dateLongText(state.date));
     lines.push('');
-    lines.push('■ 인수인계 추가 내용');
+    lines.push('■ 인수인계내용');
     lines.push(handover || '없음');
     lines.push('');
     lines.push('■ 건의사항');
@@ -2115,11 +2182,12 @@
         '<td class="fp-num">' + total + '</td>' +
       '</tr>'
     );
-    rows.push('<tr><td class="fp-label" colspan="2">주요업무내용</td><td class="fp-body" colspan="13">' + esc(FORM_DUTY) + '</td></tr>');
-    var handover = (r.handover || '').replace(/^\s+|\s+$/g, '');
+    rows.push('<tr><td class="fp-label" colspan="2">주요업무내용</td><td class="fp-body" colspan="13">' + esc(dutyNow()) + '</td></tr>');
+    var handover = combinedHandover();
     var handoverHtml = handover
-      ? '<div class="fp-keep-note">(기존 양식 원문 유지)</div>' + esc(handover)
-      : '<div class="fp-empty-note">(기존 양식 원문 유지 · 추가하려면 녹음이나 직접 입력해 주세요)</div>';
+      ? esc(handover)
+      : '<div class="fp-empty-note">(기본 인수인계 문구를 설정하거나 추가 내용을 입력해 주세요)</div>' +
+        '<button type="button" class="fp-default-btn" data-open-default="handover">기본 문구 설정</button>';
     rows.push('<tr><td class="fp-label" colspan="2">인수인계내용</td><td class="fp-body tall" colspan="13">' + handoverHtml + '</td></tr>');
     rows.push('<tr><td class="fp-label" colspan="2">건의사항</td><td class="fp-body" colspan="13">' + esc((r.suggestion || '').replace(/^\s+|\s+$/g, '')) + '</td></tr>');
     rows.push('<tr><td class="fp-sub" colspan="15">-아동별 인수인계 (상담/건강기록/학교생활 등)</td></tr>');
@@ -2170,7 +2238,7 @@
         body.innerHTML =
           docMetaHtml('fp') +
           '<div id="fpPaper">' + buildFormTableHtml() + '</div>' +
-          '<p class="sheet-note">실제 보육일지(.hwp)와 같은 표 구성이에요. 위의 조 이름·당직 교사를 바꾸는 대로 문서 맨 위에 그대로 들어가요.</p>' +
+          '<p class="sheet-note">실제 보육일지(.hwp)와 같은 표 구성이에요. 위의 조 이름·당직 교사를 바꾸는 대로 문서 맨 위에 그대로 들어가고, 인수인계내용은 기본 문구 아래에 오늘 추가한 내용이 붙어요.</p>' +
           '<div class="fp-actions">' +
             '<button type="button" class="fp-save-btn" id="fpHwpxSave" aria-label="한글 문서(.hwpx) 저장">' + SVG_DOC + '<span>한글 문서(.hwpx) 저장</span></button>' +
           '</div>';
@@ -2192,8 +2260,8 @@
       date: state.date,
       team: cleanMeta(state.meta.team),
       teacher: cleanMeta(state.meta.teacher),
-      duty: FORM_DUTY,
-      handover: (r.handover || '').replace(/^\s+|\s+$/g, ''),
+      duty: dutyNow(),
+      handover: combinedHandover(),
       suggestion: (r.suggestion || '').replace(/^\s+|\s+$/g, ''),
       members: state.members.map(function (m) {
         return { name: m.name, level: m.level || '', note: (r.kids[m.id] || '').replace(/^\s+|\s+$/g, '') };
@@ -2737,7 +2805,7 @@
 
   /* ══════════ 백업 파일 저장 · 불러오기 ══════════ */
   function downloadBackup() {
-    var data = { app: 'voice-care-log', version: 2, exportedAt: new Date().toISOString(), meta: { team: state.meta.team, teacher: state.meta.teacher }, members: state.members, records: state.records };
+    var data = { app: 'voice-care-log', version: 2, exportedAt: new Date().toISOString(), meta: { team: state.meta.team, teacher: state.meta.teacher, handoverDefault: state.meta.handoverDefault || '', dutyDefault: state.meta.dutyDefault || '' }, members: state.members, records: state.records };
     try {
       var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
       var url = URL.createObjectURL(blob);
@@ -2801,7 +2869,7 @@
         body.innerHTML =
           '<div class="menu-list">' +
             '<button type="button" class="menu-item" id="menuInstall"><span class="mi-ic">' + SVG_DOWNLOAD + '</span><span class="mi-t"><b>홈 화면에 설치</b><span>앱처럼 열리고 오프라인에서도 돼요</span></span></button>' +
-            '<button type="button" class="menu-item" id="menuDocInfo"><span class="mi-ic">' + SVG_USER + '</span><span class="mi-t"><b>조 이름 · 당직 교사</b><span>한글 문서 맨 위에 들어가는 이름을 정해요</span></span></button>' +
+            '<button type="button" class="menu-item" id="menuDocInfo"><span class="mi-ic">' + SVG_USER + '</span><span class="mi-t"><b>조 이름 · 당직 교사 · 기본 문구</b><span>문서 맨 위 이름과 매일 들어갈 기본 인수인계 문구를 정해요</span></span></button>' +
             '<button type="button" class="menu-item" id="menuHwpxSave"><span class="mi-ic">' + SVG_DOWNLOAD + '</span><span class="mi-t"><b>한글 문서(.hwpx) 저장</b><span>한글 문서 파일로 받아 두어요</span></span></button>' +
             '<button type="button" class="menu-item" id="menuBackup"><span class="mi-ic">' + SVG_SAVE + '</span><span class="mi-t"><b>백업 파일 저장</b><span>명단과 기록을 파일 하나로 보관해요</span></span></button>' +
             '<button type="button" class="menu-item" id="menuRestore"><span class="mi-ic">' + SVG_UPLOAD + '</span><span class="mi-t"><b>백업 파일 불러오기</b><span>저장해 둔 백업 파일로 되돌려요</span></span></button>' +
@@ -2829,20 +2897,51 @@
     });
   }
 
-  function openDocInfoSheet() {
+  function openDocInfoSheet(opts) {
+    opts = opts || {};
     stopThen(function () {
       var fromMenu = isSheetOpen();
       if (fromMenu) closeSheet();
-      openSheet('조 이름 · 당직 교사', function (body) {
+      openSheet('조 이름 · 당직 교사 · 기본 문구', function (body) {
         body.innerHTML =
           docMetaHtml('di') +
-          '<p class="sheet-note">한글 문서 맨 위에 들어가는 이름이에요. 이 기기에만 저장되고 백업 파일에도 함께 담겨요.<br>비워 두면 조 이름은 <b>A조</b>, 당직 교사는 빈칸으로 들어갑니다.</p>' +
+          '<div class="default-field">' +
+            '<label for="diHandoverDefault">기본 인수인계 문구</label>' +
+            '<textarea id="diHandoverDefault" class="default-area" rows="4" placeholder="여기에 붙여 넣으세요" spellcheck="false"></textarea>' +
+            '<p class="default-guide" id="diHandoverGuide">한 번만 붙여 넣어 두면 매일 한글 파일에 자동으로 들어가고, 오늘 추가한 내용은 그 아래에 붙어요. (이 기기에만 저장돼요)</p>' +
+          '</div>' +
+          '<div class="default-field">' +
+            '<label for="diDutyDefault">기본 주요업무내용 <span class="opt">(선택)</span></label>' +
+            '<textarea id="diDutyDefault" class="default-area small" rows="2" placeholder="' + esc(FORM_DUTY) + '" spellcheck="false"></textarea>' +
+            '<p class="default-guide">비워 두면 기본값 <b>' + esc(FORM_DUTY) + '</b>가 들어가요.</p>' +
+          '</div>' +
           '<div class="sheet-actions">' +
             '<button type="button" class="btn-primary" id="docInfoDone">완료</button>' +
-          '</div>';
+          '</div>' +
+          '<p class="sheet-note">한글 문서 맨 위에 들어가는 이름과 매일 반복되는 기본 문구예요. 이 기기에만 저장되고 백업 파일에도 함께 담겨요.<br>비워 두면 조 이름은 <b>A조</b>, 당직 교사는 빈칸으로 들어갑니다.</p>';
         bindDocMeta('di', null);
-        $('docInfoDone').addEventListener('click', closeSheet);
+        var hd = $('diHandoverDefault');
+        var dd = $('diDutyDefault');
+        hd.value = state.meta.handoverDefault || '';
+        dd.value = state.meta.dutyDefault || '';
+        hd.addEventListener('input', function () {
+          state.meta.handoverDefault = hd.value.slice(0, 4000);
+          saveState();
+          syncDefaultChip();
+        });
+        dd.addEventListener('input', function () {
+          state.meta.dutyDefault = dd.value.slice(0, 1000);
+          saveState();
+        });
+        $('docInfoDone').addEventListener('click', function () {
+          closeSheet();
+          if (opts.fromPreview) openFormPreview();
+        });
       });
+      // 시트가 화면에 뜼 뒤에 커서를 둔다(숨긴 상태에서는 focus가 무시된다).
+      if (opts.focus) {
+        try { $(opts.focus === 'duty' ? 'diDutyDefault' : 'diHandoverDefault').focus(); } catch (e) {}
+      }
     });
   }
 
@@ -2919,6 +3018,12 @@
 
       var delOk = t.closest('[data-del-ok]');
       if (delOk) { deleteMember(delOk.getAttribute('data-del-ok')); return; }
+
+      var defBtn = t.closest('[data-open-default]');
+      if (defBtn) {
+        openDocInfoSheet({ focus: defBtn.getAttribute('data-open-default'), fromPreview: !!t.closest('#fpPaper') });
+        return;
+      }
 
       var act = t.closest('[data-action]');
       if (act) {
@@ -3017,6 +3122,8 @@
       exportLabel: exportLabel,
       state: function () { return JSON.parse(JSON.stringify(state)); },
       docData: docData,
+      combinedHandover: combinedHandover,
+      dutyNow: dutyNow,
       fixSentencePeriods: fixSentencePeriods,
       joinInsertText: joinInsertText,
       caret: function (key) { return caretMap[key] ? { start: caretMap[key].start, end: caretMap[key].end } : null; },

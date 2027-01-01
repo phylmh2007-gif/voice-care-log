@@ -1,5 +1,5 @@
-const APP_VERSION = '4.3.3';
-const CACHE = 'voice-care-log-v4.3.3';
+const APP_VERSION = '4.3.4';
+const CACHE = 'voice-care-log-v4.3.4';
 const ASSETS = [
   './',
   './index.html',
