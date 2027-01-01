@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#F4F5F7">
 <meta name="description" content="이름 옆 마이크를 누르고 말한 뒤 중지하면 저장되는 당직 보육일지. 가입 없이 내 기기에만 저장되고 오프라인에서도 열립니다.">
-<meta name="app-version" content="4.3.2">
+<meta name="app-version" content="4.3.3">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -390,6 +390,47 @@
   }
   .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
+  /* ── 새 버전 안내 · 버전 표시 (v4.3.3) ── */
+  .update-pill {
+    position: fixed;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: calc(var(--bar-h, 128px) + 12px);
+    width: max-content;
+    max-width: min(360px, calc(100% - 28px));
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 16px;
+    padding: 11px 16px;
+    font-size: 13px; font-weight: 800; line-height: 1.35;
+    box-shadow: 0 8px 24px rgba(37,99,235,.28);
+    z-index: 50;
+    text-align: center;
+    word-break: keep-all;
+  }
+  .update-pill[hidden] { display: none; }
+  .update-pill:active { transform: translateX(-50%) scale(.98); }
+  .app-version {
+    text-align: center;
+    margin: 0 0 10px;
+    font-size: 11px; font-weight: 600; letter-spacing: .01em;
+    color: var(--faint);
+    user-select: none;
+  }
+  .version-note {
+    display: block;
+    width: 100%;
+    background: none;
+    border: none;
+    text-align: center;
+    margin: 10px 0 0;
+    padding: 8px 6px;
+    font-size: 11px; font-weight: 600;
+    color: var(--faint);
+  }
+  .version-note.ready { color: var(--accent-ink); font-size: 13px; font-weight: 800; }
+
   /* ── 바텀 시트 ── */
   .sheet-backdrop {
     position: fixed; inset: 0;
@@ -729,6 +770,7 @@
     <div id="kidList" class="card-stack"></div>
     <p class="hint">이름과 기록은 이 기기에만 저장돼요 · 입소·퇴소 때 조원을 추가·삭제하세요</p>
     <button type="button" class="quiet-link" id="installQuiet">홈 화면에 설치</button>
+    <p class="app-version" id="appVersion" aria-label="앱 버전">v4.3.3</p>
   </main>
 
   <div class="reset-bar" id="resetBar" role="alertdialog" aria-label="초기화 확인" hidden>
@@ -748,6 +790,7 @@
   </nav>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <button type="button" class="update-pill" id="updatePill" aria-live="polite" hidden>새 버전(v4.3.3)이 준비됐어요 · 눌러서 적용</button>
 
   <div class="sheet-backdrop" id="backdrop" hidden>
     <section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" tabindex="-1">
@@ -1025,30 +1068,74 @@
     return base.replace(/\s+$/, '') + ' ' + t;
   }
 
-  /* ══════════ 말 받아쓰기 — 문장 끝 마침표 보정 (v4.3.2) ══════════ */
+  /* ══════════ 말 받아쓰기 — 문장 끝 마침표 보정 (v4.3.3) ══════════ */
   // 안드로이드 크롬 받아쓰기는 마침표를 거의 넣지 않는다. 단어·어미·사실은 그대로 두고,
   // 확실한 문장 끝(줄 끝의 종결 어미, 줄 가운데의 분명한 종결형 뒤 공백)에만 마침표(.)를 붙인다.
+  // v4.3.3: 줄 끝에 이미 '.'이 있어도 줄 가운데 문장 끝은 계속 보정하고,
+  // 실제 보육일지에 자주 나오는 종결형(~있음/~보임/~상황임/~예정임/~말해 줌 등)을 넓혔다.
   var PERIOD_ALREADY_END = /[.!?…,;:)\]}>"'’”」』）】~·]$/;
   // 이런 낱말로 끝나면 종결 어미로 보지 않는다(명사·날짜 등 오탐 방지).
   var PERIOD_NOUN_ENDS = [
     '다음', '마음', '처음', '모음', '조음', '자음', '단음', '장음', '연음', '소음', '고음', '저음', '중음', '반음', '요음', '음',
-    '울음', '웃음', '걸음', '물음', '들음',
+    '울음', '웃음', '걸음', '물음', '들음', '한마음',
     '포함', '함', '담임', '모임', '전임', '현임', '겸임', '책임', '사임', '취임', '해임', '단임', '연임', '재임', '부임', '위임', '임',
-    '필요', '중요', '주요', '소요', '불요', '바다', '봄', '첫봄', '늦봄', '옴', '남', '강남', '감', '씀',
+    '주임', '교사임', '관심', '중심', '안심', '결심', '다짐', '조심', '의심',
+    '사물함', '보관함', '도구함', '문구함', '수납함', '비품함', '교구함', '서류함', '우편함', '저금함',
+    '필요', '중요', '주요', '소요', '불요', '바다', '사이다', '소다', '판다', '봄', '첫봄', '늦봄', '옴', '남', '강남', '만남', '말씀', '이음', '감', '씀',
+    '어디다', '아무데다', '여기다', '저기다', '거기다',
+    '무엇보다', '평소보다', '생각보다', '예상보다', '그보다', '이보다', '저보다', '누구보다', '어느보다', '것보다', '때보다', '나보다', '너보다', '우리보다', '지금보다', '예전보다', '전보다',
     '불안감', '책임감', '소속감', '성취감', '만족감', '자존감', '친밀감', '소외감', '위기감', '긴장감', '압박감', '피로감', '공허감',
     '기대감', '속도감', '자괴감', '열등감', '우월감', '패배감', '상실감', '안도감', '해방감', '편안감', '유대감', '동질감', '거부감',
     '공감', '동감', '호감', '반감', '악감', '이질감'
   ];
+  // 복합 명사 오탐 방지(예: 한마음·헛웃음·발걸음).
+  var PERIOD_NOUN_SUFFIXES = ['마음', '웃음', '울음', '걸음', '마다', '데다'];
   // 줄 끝에서만 쓰는 약한 종결 어미(앞에 말줄기가 한 글자 이상 있어야 한다).
-  var PERIOD_LINE_SOFT = ['다', '요', '함', '음', '임', '됨', '씀', '봄', '옴', '남', '감'];
-  // 어디서든 확실한 종결형.
+  var PERIOD_LINE_SOFT = ['다', '요', '함', '음', '임', '됨', '봄', '옴'];
+  // 어디서든 확실한 종결형(줄 끝 보강).
   var PERIOD_LINE_STRONG = ['습니다', 'ㅂ니다', '니다', '세요', '네요', '군요', '래요', '어요', '아요', '여요', '해요', '죠',
     '했음', '였음', '있음', '없음', '같음', '보임', '했어요', '됐어요', '있어요', '없어요', '같아요', '보여요'];
   // 줄 가운데(공백 앞)에서만 쓰는 확실한 종결형 — '~음/함/임' 같은 약한 어미는 넣지 않는다.
-  var PERIOD_MID_STRONG = ['습니다', 'ㅂ니다', '니다', '했다', '였다', '한다', '있다', '없다', '된다', '됐다',
-    '였음', '했음', '있음', '없음', '같음', '보임', '됐어요', '했어요', '있어요', '없어요', '같아요', '보여요',
-    '해요', '어요', '아요', '여요', '네요', '군요', '래요', '죠', '세요'];
-
+  var PERIOD_MID_STRONG = [
+    // 확실한 종결 어미(어디서든 안전)
+    '습니다', 'ㅂ니다', '니다', '세요', '네요', '군요', '래요', '어요', '아요', '여요', '해요', '죠',
+    // 현재형
+    '한다', '된다', '있다', '없다', '온다', '간다', '본다', '준다', '산다', '잔다', '선다', '는다',
+    '진다', '긴다', '린다', '힌다', '낸다',
+    // 과거형
+    '했다', '였다', '됐다', '었다', '았다', '왔다', '갔다', '봤다', '줬다', '냈다', '샀다', '웠다', '쳤다',
+    '셨다', '졌다', '렸다', '놨다', '뒀다', '겼다', '켰다', '겠다', '같다',
+    // 명사형 종결(~음/~됨)
+    '였음', '했음', '있음', '없음', '같음', '보임', '됨',
+    '었음', '았음', '됐음', '왔음', '갔음', '봤음', '줬음', '냈음', '샀음', '웠음', '셨음', '졌음', '렸음', '쳤음', '겼음', '켰음', '겠음', '않음',
+    // 높임·부드러운 말끝
+    '었어요', '았어요', '였어요', '됐어요', '했어요', '있어요', '없어요', '같아요', '보여요',
+    '었네요', '았네요', '였네요', '됐네요', '왔네요', '갔네요',
+    // 형용사 현재형
+    '많다', '적다', '높다', '낮다', '좋다', '크다', '작다'
+  ];
+  // 줄 가운데라도 형태가 분명한 보육일지 단골 명사형 종결(~임/~함/~줌).
+  // '담임·포함·모임·책임·사물함' 같은 명사는 위 PERIOD_NOUN_ENDS에서 막는다.
+  var PERIOD_MID_TOKENS = [
+    // ~임
+    '상황임', '예정임', '계획임', '상태임', '분위기임', '입장임', '모습임', '수준임',
+    // ~함 / 상태 서술
+    '필요함', '중요함', '양호함', '무난함', '부족함', '가능함', '불가함', '어려움', '좋음', '나쁨', '많음', '적음', '높음', '낮음',
+    '괜찮음', '바쁨', '급함', '아쉬움', '기쁨', '안함', '못함',
+    '지도함', '안내함', '권유함', '요청함', '확인함', '관찰함', '설명함', '전달함', '보고함', '진행함', '수행함', '참여함',
+    '취침함', '기상함', '복용함', '귀가함', '상담함', '정리함', '청소함', '마침', '끝냄',
+    '양치함', '목욕함', '세면함', '식사함', '운동함', '독서함', '학습함', '등교함', '하교함', '등원함', '하원함',
+    '입소함', '퇴소함', '외출함', '귀원함', '복귀함', '연락함', '예약함', '투약함', '내원함', '면담함', '대화함', '휴식함',
+    '숙제함', '과제함', '준비함', '마무리함', '정돈함', '세탁함', '설거지함',
+    '호소함', '거부함', '동의함', '사과함', '칭찬함', '주의함', '격려함', '보호함', '지원함', '기록함', '작성함',
+    '제출함', '회신함', '설득함', '중재함', '진정함', '해소함', '개선함', '악화함', '회복함',
+    // ~줌(띄어 쓴 경우는 아래 periodIsZoomAllowed에서 앞말을 보고 판단)
+    '보내줌', '알려줌', '말해줌', '도와줌', '주의줌', '챙겨줌', '해줌',
+    // ~짐
+    '알려짐', '보여짐'
+  ];
+  // '줌'은 앞말이 보조용언 꼴(~해/~려/~와/~겨/~어/~아/~여)일 때만 문장 끝으로 본다.
+  var PERIOD_ZOOM_PREV_ENDINGS = '해려와겨어아여';
   function periodEndsWith(s, list) {
     for (var i = 0; i < list.length; i++) {
       var x = list[i];
@@ -1058,40 +1145,71 @@
   }
   function periodNounBlocked(token) {
     for (var i = 0; i < PERIOD_NOUN_ENDS.length; i++) if (token === PERIOD_NOUN_ENDS[i]) return true;
+    for (var j = 0; j < PERIOD_NOUN_SUFFIXES.length; j++) {
+      var suf = PERIOD_NOUN_SUFFIXES[j];
+      if (token.length > suf.length && token.slice(token.length - suf.length) === suf) return true;
+    }
     return false;
   }
-  function tokenNeedsPeriodAtEnd(token) {
+  function periodIsZoomAllowed(prev) {
+    if (!prev || !/^[가-힣]+$/.test(prev)) return false;
+    if (prev === '주의' || prev === '보내') return true;
+    return PERIOD_ZOOM_PREV_ENDINGS.indexOf(prev.charAt(prev.length - 1)) !== -1;
+  }
+  function periodTokenEndsWithZoom(token, prev) {
+    if (token === '줌') return periodIsZoomAllowed(prev);
+    if (token.length < 2 || token.charAt(token.length - 1) !== '줌') return false;
+    if (token === '보내줌' || token === '주의줌') return true;
+    return PERIOD_ZOOM_PREV_ENDINGS.indexOf(token.charAt(token.length - 2)) !== -1;
+  }
+  function tokenNeedsPeriodAtEnd(token, prev) {
     if (!/^[가-힣]+$/.test(token)) return false;
+    if (token === '줌') return periodIsZoomAllowed(prev);
     if (token.length < 2) return false;
     if (periodNounBlocked(token)) return false;
+    if (periodEndsWith(token, PERIOD_MID_STRONG)) return true;
     if (periodEndsWith(token, PERIOD_LINE_STRONG)) return true;
+    if (periodTokenEndsWithZoom(token, prev)) return true;
+    for (var k = 0; k < PERIOD_MID_TOKENS.length; k++) if (token === PERIOD_MID_TOKENS[k]) return true;
     for (var i = 0; i < PERIOD_LINE_SOFT.length; i++) {
       var suf = PERIOD_LINE_SOFT[i];
       if (token.length > suf.length && token.slice(token.length - suf.length) === suf) return true;
     }
     return false;
   }
-  function tokenNeedsPeriodMid(token) {
+  function tokenNeedsPeriodMid(token, prev) {
     if (!/^[가-힣]+$/.test(token)) return false;
+    if (token === '줌') return periodIsZoomAllowed(prev);
     if (token.length < 2) return false;
     if (periodNounBlocked(token)) return false;
-    return periodEndsWith(token, PERIOD_MID_STRONG);
+    // '~다'(동사·형용사·서술격 조사)와 '~요'(높임 말끝)는 명사 차단 목록만 피하면 문장 끝으로 본다.
+    var tail = token.charAt(token.length - 1);
+    if (tail === '다' || tail === '요') return true;
+    if (periodEndsWith(token, PERIOD_MID_STRONG)) return true;
+    if (periodTokenEndsWithZoom(token, prev)) return true;
+    for (var k = 0; k < PERIOD_MID_TOKENS.length; k++) if (token === PERIOD_MID_TOKENS[k]) return true;
+    return false;
   }
   // 한 줄에서: 줄 끝의 종결 어미와, 줄 가운데의 분명한 종결형 뒤에만 '.'를 더한다(다른 글자는 그대로).
+  // 줄 끝에 이미 문장부호가 있어도 줄 가운데 보정은 건너뛰지 않는다(v4.3.3 버그 수정).
   function fixLinePeriod(line) {
     var m = /^(\s*)([\s\S]*?)(\s*)$/.exec(line);
     if (!m) return line;
     var lead = m[1], body = m[2], trail = m[3];
     if (!body) return line;
-    if (PERIOD_ALREADY_END.test(body)) return line;
+    var hasEnd = PERIOD_ALREADY_END.test(body);
     var toks = [], re = /\S+/g, mm;
     while ((mm = re.exec(body))) toks.push({ s: mm.index, e: mm.index + mm[0].length, t: mm[0] });
     var out = '', last = 0;
     for (var i = 0; i < toks.length; i++) {
       var tk = toks[i];
       var isLast = (i === toks.length - 1);
-      if (!isLast && tokenNeedsPeriodMid(tk.t)) { out += body.slice(last, tk.e) + '.'; last = tk.e; }
-      else if (isLast && tokenNeedsPeriodAtEnd(tk.t)) { out += body.slice(last, tk.e) + '.'; last = tk.e; }
+      var prev = i > 0 ? toks[i - 1].t : '';
+      if (!isLast) {
+        if (tokenNeedsPeriodMid(tk.t, prev)) { out += body.slice(last, tk.e) + '.'; last = tk.e; }
+      } else if (!hasEnd && tokenNeedsPeriodAtEnd(tk.t, prev)) {
+        out += body.slice(last, tk.e) + '.'; last = tk.e;
+      }
     }
     if (!out) return line;
     return lead + out + body.slice(last) + trail;
@@ -1176,6 +1294,8 @@
       requestStop(activeSession, function () { startSession(key); });
       return;
     }
+    var upPill = $('updatePill');
+    if (upPill) upPill.hidden = true;
     var base = getNote(key);
     var caret = caretFor(key, base.length);
     var atEnd = (caret.start === base.length && caret.end === base.length);
@@ -1323,6 +1443,7 @@
     }
     clearRecordingUI(key);
     renderHeader();
+    showUpdatePillIfReady();
     var cb = s.cb; s.cb = null;
     var added = text !== String(s.baseText || '').replace(/^\s+|\s+$/g, '');
     if (!s.silent) {
@@ -2692,7 +2813,9 @@
             '<button type="button" class="menu-item pickle" id="menuSavePickle"><span class="mi-ic soft">' + SVG_DOC + '</span><span class="mi-t"><b>저장 요청</b><span>피클(윤슬) 채팅에 붙여넣어 저장을 맡겨요</span></span></button>' +
             '<button type="button" class="menu-item pickle" id="menuPrintPickle"><span class="mi-ic soft">' + SVG_DOC + '</span><span class="mi-t"><b>저장 + 인쇄</b><span>맞춤법·윤문 → 미리보기 확인 후 프린터로 보내요</span></span></button>' +
           '</div>' +
-          '<p class="sheet-note">저장 요청 · 저장 + 인쇄는 피클(윤슬)과 함께 쓰는 분만 사용하는 기능이에요.<br>조원 이름과 기록은 이 기기에만 저장돼요. 서버로 보내지 않아요.</p>';
+          '<p class="sheet-note">저장 요청 · 저장 + 인쇄는 피클(윤슬)과 함께 쓰는 분만 사용하는 기능이에요.<br>조원 이름과 기록은 이 기기에만 저장돼요. 서버로 보내지 않아요.</p>' +
+          '<button type="button" class="version-note' + (updateReady ? ' ready' : '') + '" id="menuVersion">' +
+            (updateReady ? '새 버전 v' + APP_VERSION + ' 준비됨 · 눌러서 적용' : '현재 버전 v' + APP_VERSION) + '</button>';
         $('menuInstall').addEventListener('click', function () { closeSheet(); promptInstall(); });
         $('menuDocInfo').addEventListener('click', function () { closeSheet(); openDocInfoSheet(); });
         $('menuHwpxSave').addEventListener('click', function () { closeSheet(); doHwpxSave(); });
@@ -2701,6 +2824,7 @@
         $('menuReset').addEventListener('click', function () { closeSheet(); askReset(); });
         $('menuSavePickle').addEventListener('click', function () { closeSheet(); doSaveRequest('save'); });
         $('menuPrintPickle').addEventListener('click', function () { closeSheet(); doSaveRequest('print'); });
+        $('menuVersion').addEventListener('click', function () { if (updateReady) applyUpdateNow(); });
       });
     });
   }
@@ -2747,6 +2871,35 @@
   }
 
   /* ══════════ 이벤트 ══════════ */
+  /* ══════════ 새 버전 준비 감지 · 적용 버튼 (v4.3.3) ══════════ */
+  // 서비스 워커가 새 버전으로 바뀌면 조용히 버튼을 띄운다. 녹음·작성 중인 글이 날아가지 않도록
+  // 자동으로 새로고침하지 않고, 사용자가 버튼을 눌렀을 때만 한 번 새로고침한다.
+  var APP_VERSION = (function () {
+    var m = document.querySelector('meta[name="app-version"]');
+    return m ? String(m.getAttribute('content') || '') : '';
+  })();
+  var updateReady = false;
+  var updateReloading = false;
+  function showUpdatePillIfReady() {
+    if (!updateReady || activeSession) return;
+    var pill = $('updatePill');
+    if (!pill) return;
+    pill.textContent = '새 버전(v' + APP_VERSION + ')이 준비됐어요 · 눌러서 적용';
+    pill.hidden = false;
+  }
+  function markUpdateReady() {
+    if (updateReady) return;
+    updateReady = true;
+    var mv = $('menuVersion');
+    if (mv) { mv.textContent = '새 버전 v' + APP_VERSION + ' 준비됨 · 눌러서 적용'; mv.classList.add('ready'); }
+    showUpdatePillIfReady();
+  }
+  function applyUpdateNow() {
+    if (updateReloading || activeSession) return;
+    updateReloading = true;
+    try { window.location.reload(); } catch (e) { updateReloading = false; }
+  }
+
   function bindEvents() {
     document.addEventListener('click', function (ev) {
       var t = ev.target;
@@ -2803,6 +2956,7 @@
 
     $('addBtn').addEventListener('click', openAddSheet);
     $('menuBtn').addEventListener('click', openMenuSheet);
+    $('updatePill').addEventListener('click', applyUpdateNow);
     $('sheetClose').addEventListener('click', closeSheet);
     $('backdrop').addEventListener('click', function (ev) { if (ev.target === $('backdrop')) closeSheet(); });
     document.addEventListener('keydown', function (ev) {
@@ -2850,6 +3004,7 @@
     $('shareBtn').innerHTML = SVG_SHARE + '<span class="cta-t"><b>휴대폰으로 공유하기</b><small>카톡·문자 등</small></span>';
     $('sheetClose').innerHTML = SVG_X;
     $('installQuiet').innerHTML = SVG_DOWNLOAD + ' 홈 화면에 설치';
+    var av = $('appVersion'); if (av && APP_VERSION) av.textContent = 'v' + APP_VERSION;
     renderAll();
     bindEvents();
     measureBar();
@@ -2893,7 +3048,23 @@
   }
 
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-    navigator.serviceWorker.register('./sw.js').catch(function () {});
+    var hadController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (!hadController) { hadController = true; return; }
+      if (updateReloading) return;
+      markUpdateReady();
+    });
+    navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(function (reg) {
+      if (reg.waiting && navigator.serviceWorker.controller) markUpdateReady();
+      reg.addEventListener('updatefound', function () {
+        var nw = reg.installing;
+        if (!nw) return;
+        nw.addEventListener('statechange', function () {
+          if (nw.state !== 'activated') return;
+          if (navigator.serviceWorker.controller) markUpdateReady();
+        });
+      });
+    }).catch(function () {});
   }
 
   init();
